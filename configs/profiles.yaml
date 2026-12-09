@@ -1,0 +1,28 @@
+upstream_revision: 3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6
+profiles:
+  smoke:
+    train_per_class: 4
+    test_per_class: 2
+    epochs: 1
+    nf_steps: 1
+    solver_steps: 2
+    num_samples: 20
+    batch_size: 10
+  full:
+    num_samples: 50000
+    batch_size: 128
+# Default common inference budget; upstream operating points can be selected
+# separately at rerender time without retraining.
+inference:
+  main_solver: rk4
+  main_steps: 150
+  fm_inverse_solver: rk4
+  fm_inverse_steps: 150
+  shared_total_nfe:
+    matched: [300, 0]
+    nf: [300, 0]
+    fm: [150, 150]
+parameter_targets:
+  matched: 3372427
+  nf: 3374401
+  fm: 3372390
