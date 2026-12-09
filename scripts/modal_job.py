@@ -20,9 +20,9 @@ image = (
     modal.Image.debian_slim(python_version="3.12")
     .apt_install("git")
     .pip_install_from_requirements(str(ROOT / "env" / "requirements.txt"))
-    .add_local_dir(ROOT / "env", str(REMOTE / "env"))
-    .add_local_dir(ROOT / "configs", str(REMOTE / "configs"))
-    .add_local_dir(ROOT / "scripts", str(REMOTE / "scripts"), ignore=["__pycache__"])
+    .add_local_dir(ROOT / "env", (REMOTE / "env").as_posix())
+    .add_local_dir(ROOT / "configs", (REMOTE / "configs").as_posix())
+    .add_local_dir(ROOT / "scripts", (REMOTE / "scripts").as_posix(), ignore=["__pycache__"])
 )
 artifacts = modal.Volume.from_name("pfm-table1-artifacts", create_if_missing=False)
 
@@ -76,7 +76,7 @@ def _run(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool, pr
 
 
 GPU_CONFIG = dict(image=image, gpu=GPU, cpu=4.0, memory=16384, max_containers=1,
-                  volumes={str(VOLUME_MOUNT): artifacts}, retries=0)
+                  volumes={VOLUME_MOUNT.as_posix(): artifacts}, retries=0)
 
 
 @APP.function(timeout=PILOT_MAX_SECONDS, **GPU_CONFIG)
