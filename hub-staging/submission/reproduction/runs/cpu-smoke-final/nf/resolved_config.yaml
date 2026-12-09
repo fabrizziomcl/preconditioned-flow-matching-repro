@@ -1,0 +1,76 @@
+experiment: mnist
+name: mnist_normalizing_flow_preconditioner
+device: cpu
+seed: 0
+distributed_timeout_seconds: 14400
+data_dir: [REDACTED PATH]
+output_dir: [REDACTED PATH]
+data:
+  latent_source: mu
+vae:
+  latent_dim: 64
+  base_channels: 8
+  residual_blocks: 1
+  dropout: 0.1
+  epochs: 1
+  batch_size: 10
+  workers: 0
+  optimizer: adamw
+  learning_rate: 0.001
+  minimum_learning_rate: 1.0e-06
+  weight_decay: 0.01
+  schedule: cosine
+  kl_weight: 0.05
+  perceptual_weight: 0.0
+  precision: float32
+  gradient_clip: 1.0
+  ema_decay: 0.0
+  sampler_epoch_offset: 1
+  log_every: 1
+  save_every: 1
+training:
+  epochs: 1
+  batch_size: 10
+  workers: 0
+  width: 256
+  time_frequencies: 16
+  time_alpha: 1.0
+  time_beta: 0.7
+  late_time_threshold: 0.8
+  late_time_weight: 2.0
+  optimizer: adam
+  learning_rate: 0.0002
+  minimum_learning_rate: 1.0e-06
+  weight_decay: 0.0
+  schedule: cosine
+  precision: float32
+  gradient_clip: 1.0
+  ema_decay: 0.9999
+  log_every: 1
+  save_every: 1
+  save_at:
+  - 1
+preconditioner:
+  type: normalizing_flow
+  width: 256
+  coupling_layers: 8
+  hidden_layers: 2
+  steps: 1
+  batch_size: 10
+  workers: 0
+  optimizer: adamw
+  learning_rate: 0.0002
+  weight_decay: 1.0e-05
+  schedule: constant
+  precision: float32
+  gradient_clip: 5.0
+  ema_decay: 0.0
+  log_every: 200
+  save_every: 1
+sampling:
+  seed: 42
+  solver: sine_cosine_rk4
+  steps: 600
+  num_samples: 50000
+  batch_size: 500
+  grid_columns: 10

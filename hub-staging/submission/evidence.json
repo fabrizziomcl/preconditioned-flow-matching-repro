@@ -1,0 +1,15 @@
+{
+  "paper_id": "2603.02337",
+  "paper_version": "v5",
+  "target": "Table 1, class-conditional latent MNIST",
+  "stage": "staged privately; preliminary only",
+  "verdict": "inconclusive",
+  "verdict_evidence": "The reduced runs confirm that the pipeline executes, but they do not test the Table 1 claim at research scale. The evidence is insufficient to verify or falsify learned preconditioning.",
+  "agent_trace_url": null,
+  "explainer_url": null,
+  "compute_provider": "local, modal",
+  "ran_on_modal": true,
+  "results_summary": "See `results.json` for published values and separately labeled diagnostic runs. The Modal flag describes recorded runs, not a full Modal reproduction.",
+  "all_referenced_logs_present": false,
+  "agent_trace_status": "Not present in this branch. No dataset URL."
+}

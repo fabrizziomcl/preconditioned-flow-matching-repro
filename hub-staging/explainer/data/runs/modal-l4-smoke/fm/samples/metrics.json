@@ -1,0 +1,78 @@
+{
+  "protocol": "smoke/independent-dct",
+  "paper_protocol": false,
+  "paper_comparability": "Execution test only; not scientific evidence.",
+  "metrics": {
+    "fid": 30.17036727193883,
+    "mmd_squared": 0.21051345549986755,
+    "precision": 1.0,
+    "recall": 0.0
+  },
+  "extractor": {
+    "name": "DCT 7x7 low-frequency coefficients (including DC)",
+    "dimensions": 49,
+    "execution_device": "cpu",
+    "decode_input": "28x28 grayscale [0,1]"
+  },
+  "reference_split": "torchvision MNIST test",
+  "reference_population": 10000,
+  "generated_population": 20,
+  "n_reference": 20,
+  "n_generated": 20,
+  "evaluation_seed": 42,
+  "reference_selection": "balanced by digit",
+  "generated_selection": "balanced by conditioning label",
+  "generated_conditioning_histogram": {
+    "2": 2,
+    "0": 2,
+    "6": 2,
+    "5": 2,
+    "1": 2,
+    "3": 2,
+    "9": 2,
+    "8": 2,
+    "4": 2,
+    "7": 2
+  },
+  "reference_conditioning_histogram": {
+    "9": 2,
+    "4": 2,
+    "1": 2,
+    "8": 2,
+    "7": 2,
+    "2": 2,
+    "3": 2,
+    "6": 2,
+    "5": 2,
+    "0": 2
+  },
+  "reference_indices_sha256": "19d487ab697fd97ca6fe8a5f66fb748f23c6eccb5a5d1561a645eb83308298f3",
+  "generated_indices_sha256": "96bf250f1f210d0f1788fee65d52ab05a26ff4f010b475a67512e4e8cd18e32a",
+  "reference_pixels_sha256": "2ff4c956545b77c2801026e59aeff1942c73943e4662fb2d6f67d57d5ea06ce1",
+  "generated_pixels_sha256": "bb308712e5b177f9afc816619603577e05c9baaeafbdbf0c9d8709f2bf0e4fba",
+  "fid_settings": {
+    "covariance_ddof": 1,
+    "precision": "float64",
+    "finite_sample_correction": false
+  },
+  "mmd_settings": {
+    "estimator": "unbiased MMD-squared U statistic (can be negative)",
+    "kernel": "single Gaussian RBF",
+    "bandwidth_sigma": 6.594562192673836,
+    "bandwidth_rule": "median nonzero reference-only Euclidean distance, deterministic 16384 sampled pairs",
+    "reported_scaling": 1
+  },
+  "pr_settings": {
+    "method": "Kynkäänniemi et al. (2019)",
+    "radii": "exact Euclidean kNN, excluding self",
+    "k": 3
+  },
+  "timing_s": {
+    "feature_pipeline": 4.523929429000006,
+    "total_metrics": 4.5263395440000025
+  },
+  "versions": {
+    "python": "3.12.10",
+    "numpy": "2.2.6"
+  }
+}

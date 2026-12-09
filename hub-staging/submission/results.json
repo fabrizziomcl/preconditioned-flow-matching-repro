@@ -1,0 +1,259 @@
+{
+  "schema": "neurips26-repro/v1",
+  "paper_id": "2603.02337",
+  "paper_version": "v5",
+  "target": "Table 1, class-conditional latent MNIST",
+  "verdict": "inconclusive",
+  "verdict_scope": "preliminary evidence status only",
+  "reason": "The reduced runs confirm that the pipeline executes, but they do not test the Table 1 claim at research scale. The evidence is insufficient to verify or falsify learned preconditioning.",
+  "reference": {
+    "source": "https://arxiv.org/html/2603.02337v5#S5.T1",
+    "mmd_multiplier_in_table": 1000,
+    "reported": {
+      "matched": {
+        "params_rounded": 3370000,
+        "fid": 5.42,
+        "mmd_table_value": 75.46,
+        "precision": 0.5869,
+        "recall": 0.2618
+      },
+      "nf": {
+        "params_rounded": 3370000,
+        "fid": 2.74,
+        "mmd_table_value": 2.95,
+        "precision": 0.7271,
+        "recall": 0.3561
+      },
+      "fm": {
+        "params_rounded": 3370000,
+        "fid": 3.98,
+        "mmd_table_value": 3.02,
+        "precision": 0.844,
+        "recall": 0.5486
+      }
+    }
+  },
+  "scientific_reproduction_results": [],
+  "diagnostic_or_pending_review_runs": [
+    {
+      "id": "cpu-smoke-final",
+      "provider": "local",
+      "profile": "smoke",
+      "status": "complete",
+      "scientific_evidence": false,
+      "evidence_class": "diagnostic-only",
+      "archived_log_count": 0,
+      "missing_referenced_artifacts": [],
+      "variants": {
+        "matched": {
+          "parameters": 3372427,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 31.115712475316037,
+                  "mmd_squared": 0.2215278910206795,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": null,
+                "batch_size": 10,
+                "main_ms": 91.71980850004502,
+                "inverse_ms": 0,
+                "decode_ms": 1.5196350000223902,
+                "end_to_end_ms": 88.88133549999111,
+                "samples_per_second": 112.50956057023919,
+                "main_nfe": 8,
+                "inverse_nfe": 0,
+                "num_samples": 20
+              }
+            }
+          }
+        },
+        "nf": {
+          "parameters": 3374401,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 30.99303381843169,
+                  "mmd_squared": 0.21924506703563007,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": null,
+                "batch_size": 10,
+                "main_ms": 55.41762400002881,
+                "inverse_ms": 0.9347365000280661,
+                "decode_ms": 1.2030914999172637,
+                "end_to_end_ms": 60.869695999997475,
+                "samples_per_second": 164.28536130688767,
+                "main_nfe": 8,
+                "inverse_nfe": 0,
+                "num_samples": 20
+              }
+            }
+          }
+        },
+        "fm": {
+          "parameters": 3372390,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 31.144802106814744,
+                  "mmd_squared": 0.22152809383805927,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": null,
+                "batch_size": 10,
+                "main_ms": 58.260729499977515,
+                "inverse_ms": 32.50757400002158,
+                "decode_ms": 1.2729929999863998,
+                "end_to_end_ms": 89.70272700003079,
+                "samples_per_second": 111.47933105753371,
+                "main_nfe": 8,
+                "inverse_nfe": 8,
+                "num_samples": 20
+              }
+            }
+          }
+        }
+      },
+      "log_policy": "Logs excluded here. Manifest log paths are provenance references only."
+    },
+    {
+      "id": "modal-l4-smoke",
+      "provider": "modal",
+      "profile": "smoke",
+      "status": "complete",
+      "scientific_evidence": false,
+      "evidence_class": "diagnostic-only",
+      "archived_log_count": 0,
+      "missing_referenced_artifacts": [
+        "logs/000_prepare_mnist.log",
+        "logs/001_shared_vae.log",
+        "logs/002_matched_flow.log",
+        "logs/003_matched_common_sampling.log",
+        "logs/004_matched_common_evaluation.log",
+        "logs/005_nf_preconditioner.log",
+        "logs/006_nf_flow.log",
+        "logs/007_nf_common_sampling.log",
+        "logs/008_nf_common_evaluation.log",
+        "logs/009_fm_preconditioner.log",
+        "logs/010_fm_flow.log",
+        "logs/011_fm_common_sampling.log",
+        "logs/012_fm_common_evaluation.log"
+      ],
+      "variants": {
+        "matched": {
+          "parameters": 3372427,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 30.26941430316555,
+                  "mmd_squared": 0.21142770285508838,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "batch_size": 10,
+                "main_ms": 11.371129999998786,
+                "inverse_ms": 0,
+                "decode_ms": 1.6980909999997351,
+                "end_to_end_ms": 13.117343499999379,
+                "samples_per_second": 762.3494802892425,
+                "main_nfe": 8,
+                "inverse_nfe": 0,
+                "num_samples": 20
+              }
+            }
+          }
+        },
+        "nf": {
+          "parameters": 3374401,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 30.139984749611408,
+                  "mmd_squared": 0.20957403100639738,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "batch_size": 10,
+                "main_ms": 11.794196000003865,
+                "inverse_ms": 4.223520000003589,
+                "decode_ms": 2.0008649999994077,
+                "end_to_end_ms": 17.776519999998186,
+                "samples_per_second": 562.5397996908855,
+                "main_nfe": 8,
+                "inverse_nfe": 0,
+                "num_samples": 20
+              }
+            }
+          }
+        },
+        "fm": {
+          "parameters": 3372390,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 30.17036727193883,
+                  "mmd_squared": 0.21051345549986755,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "batch_size": 10,
+                "main_ms": 10.570208499999012,
+                "inverse_ms": 11.342035999998501,
+                "decode_ms": 1.6669905000021856,
+                "end_to_end_ms": 23.52032399999615,
+                "samples_per_second": 425.164211173351,
+                "main_nfe": 8,
+                "inverse_nfe": 8,
+                "num_samples": 20
+              }
+            }
+          }
+        }
+      },
+      "log_policy": "Logs excluded here. Manifest log paths are provenance references only."
+    }
+  ]
+}

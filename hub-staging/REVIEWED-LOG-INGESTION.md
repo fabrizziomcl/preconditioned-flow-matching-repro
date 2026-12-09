@@ -1,0 +1,6 @@
+# Ingest reviewed evidence
+
+1. Keep original successful and failed output in a private review folder outside GitHub. Record stage status, source archive and any missing files. Do not add dashboard URLs, job identifiers, environment dumps, credentials, private transcripts, or model checkpoints.
+2. Use the redaction helpers as a first pass and manually audit outputs. Preserve original relative paths for manifests, metrics, timing, configs, and PNGs; copy the safe measure-only subset under `explainer/data/runs/<run-id>/`. It reads each manifest's `variants.<variant>.points.<budget>` fields.
+3. Only if approved, stage individually reviewed copies of each successful and failed log at `submission/reproduction/runs/<run-id>/logs/`. Preserve event order and document removals or missing logs. Unreviewed and raw logs remain outside GitHub. No agent transcripts belong on this branch.
+4. Recompute the log inventory and update `submission/results.json` and `submission/evidence.json`. Label CPU and GPU diagnostics as non-scientific; record research runs separately. Keep dataset and Space links null until approved publication and live verification. Publication and form submission are separate actions requiring approval.
