@@ -139,6 +139,34 @@ def fixture(base, seed, *, end_status="complete"):
     return root
 
 
+def with_recovery(root, *, resumed):
+    lineage = {
+        "source_run": agg.ORIGINAL_S0, "source_training_runner_sha256": agg.RUNNER,
+        "source_checkpoint_sha256": dict(agg.ORIGINAL_S0_CHECKPOINTS, **{"metrics.csv": sha("training history")}),
+        "from_epoch": 46, "best_epoch": 46,
+        "original_vae_elapsed_seconds_including_replay": agg.ORIGINAL_S0_VAE_SECONDS,
+    }
+    if resumed:
+        dest = root.parent / agg.APPROVED_RESUME_S0
+        root.rename(dest)
+        root = dest
+        path = "candidate-wrapper.json"
+        wrapper = json.loads((root/path).read_text())
+        wrapper["recovery"] = {
+            "source_run": agg.ORIGINAL_S0,
+            "prior_vae_wall_seconds": agg.ORIGINAL_S0_VAE_SECONDS,
+        }
+        dump(root, path, wrapper)
+    for path in ("candidate-anchor-manifest.json", "manifest.json"):
+        data = json.loads((root/path).read_text())
+        data["training_signature"]["training_source_sha256"] = agg.RECOVERY_RUNNER
+        if resumed:
+            data["recovery_lineage"] = lineage
+            data["runs"][0]["recovery_lineage"] = lineage
+        dump(root, path, data)
+    return root
+
+
 class CandidateAggregateTest(unittest.TestCase):
     def test_pair_strict_and_conspicuous_fixture(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -201,6 +229,74 @@ class CandidateAggregateTest(unittest.TestCase):
             zero, one = (fixture(root, s) for s in agg.SEEDS)
             self.assertFalse(agg.aggregate([zero,zero], synthetic=True)[1])
             self.assertFalse(agg.aggregate([zero,one,one], synthetic=True)[1])
+
+    def test_approved_recovery_pair_preserves_cost_and_inference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            zero, one = (with_recovery(fixture(root,s), resumed=s==0) for s in agg.SEEDS)
+            output = root / "out"
+            args = [sys.executable, "-B", str(SCRIPT), "--candidate", str(zero), "--candidate", str(one),
+                    "--synthetic-fixtures", "--output-dir", str(output)]
+            result = subprocess.run(args, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads((output/"results.json").read_text())
+            recovered, fresh = report["candidate_runs"]
+            self.assertEqual(recovered["training_runner_sha256"], agg.RECOVERY_RUNNER)
+            self.assertEqual(recovered["recovery_lineage"]["original_app_posted_gross_usd"], 1.32921594)
+            self.assertNotIn("recovery_lineage", fresh)
+            vae = recovered["training_cost_by_stage"]["vae"]
+            self.assertEqual(vae["wall_seconds"], 42.1)
+            self.assertAlmostEqual(vae["combined_wall_seconds_including_replay"], 4477.054698295)
+            self.assertEqual(recovered["anchor"]["matched"]["timing"]["end_to_end_ms"], 13)
+            self.assertIn("US$1.329216 gross", (output/"REPORT.md").read_text())
+            self.assertIn("SYNTHETIC TEST FIXTURE", (output/"REPORT.md").read_text())
+
+    def test_recovery_rejects_unpinned_checkpoint_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            zero = with_recovery(fixture(Path(tmp),0), resumed=True)
+            path = "candidate-anchor-manifest.json"
+            data = json.loads((zero/path).read_text())
+            data["recovery_lineage"]["source_checkpoint_sha256"]["last.pt"] = sha("tampered")
+            data["runs"][0]["recovery_lineage"] = data["recovery_lineage"]
+            dump(zero, path, data)
+            report, valid = agg.aggregate([zero], preliminary=True, synthetic=True)
+            self.assertFalse(valid)
+            self.assertEqual(report["attempts"][0]["reason"], "recovery-checkpoint-or-log-digest-mismatch")
+            self.assertEqual(report["candidate_runs"], [])
+
+    def test_recovery_rejects_conflicting_or_missing_lineage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            zero = with_recovery(fixture(Path(tmp),0), resumed=True)
+            path = "manifest.json"
+            data = json.loads((zero/path).read_text())
+            data["recovery_lineage"]["from_epoch"] = 47
+            dump(zero, path, data)
+            report, valid = agg.aggregate([zero], preliminary=True, synthetic=True)
+            self.assertFalse(valid)
+            self.assertEqual(report["attempts"][0]["reason"], "anchor-and-sweep-runner-or-lineage-disagrees")
+            self.assertEqual(report["candidate_runs"][0]["classification"], "synthetic_fixture_preliminary")
+            path = "candidate-wrapper.json"
+            wrapper = json.loads((zero/path).read_text())
+            del wrapper["recovery"]
+            dump(zero, path, wrapper)
+            report, valid = agg.aggregate([zero], preliminary=True, synthetic=True)
+            self.assertEqual(report["attempts"][0]["reason"], "invalid-recovery-lineage-scope")
+            self.assertEqual(report["candidate_runs"], [])
+
+    def test_unknown_or_mixed_runner_hashes_are_not_complete_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            zero, one = with_recovery(fixture(root,0), resumed=True), fixture(root,1)
+            report, valid = agg.aggregate([zero,one], synthetic=True)
+            self.assertFalse(valid)
+            self.assertEqual(report["attempts"][-1]["reason"], "two-seed-provenance-mismatch")
+            path = "candidate-anchor-manifest.json"
+            data = json.loads((zero/path).read_text())
+            data["training_signature"]["training_source_sha256"] = sha("not a recognized runner")
+            dump(zero, path, data)
+            report, valid = agg.aggregate([zero,one], synthetic=True)
+            self.assertFalse(valid)
+            self.assertEqual(report["attempts"][0]["reason"], "training-signature-or-source-mismatch")
 
 
 if __name__ == "__main__":
