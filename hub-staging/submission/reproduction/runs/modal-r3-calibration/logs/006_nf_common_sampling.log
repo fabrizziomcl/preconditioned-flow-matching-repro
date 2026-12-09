@@ -1,0 +1,2 @@
+START nf_common_sampling: cuda:0
+END nf_common_sampling: complete (3.725s)

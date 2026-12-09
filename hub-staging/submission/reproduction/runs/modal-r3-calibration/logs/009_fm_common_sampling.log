@@ -1,0 +1,2 @@
+START fm_common_sampling: cuda:0
+END fm_common_sampling: complete (4.286s)

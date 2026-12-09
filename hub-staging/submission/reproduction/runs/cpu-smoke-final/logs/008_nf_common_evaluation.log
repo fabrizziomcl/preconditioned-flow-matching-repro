@@ -1,0 +1,3 @@
+START nf_common_evaluation: cpu
+{"fid": 30.99303381843169, "mmd_squared": 0.21924506703563007, "precision": 1.0, "recall": 0.0}
+END nf_common_evaluation: complete (1.670s)

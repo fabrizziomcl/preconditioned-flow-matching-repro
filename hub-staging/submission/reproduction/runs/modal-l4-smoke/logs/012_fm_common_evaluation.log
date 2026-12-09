@@ -1,0 +1,3 @@
+START fm_common_evaluation: cuda:0
+{"fid": 30.17036727193883, "mmd_squared": 0.21051345549986755, "precision": 1.0, "recall": 0.0}
+END fm_common_evaluation: complete (5.596s)

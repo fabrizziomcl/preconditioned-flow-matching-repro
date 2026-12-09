@@ -1,0 +1,9 @@
+{
+  "provider": "modal",
+  "gpu_requested": "L4",
+  "seed": 0,
+  "sampling_budget": "common",
+  "status": "complete",
+  "profile": "calibration",
+  "elapsed_seconds_in_wrapper": 137.403200811
+}

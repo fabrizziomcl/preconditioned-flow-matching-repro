@@ -1,27 +1,44 @@
-# Preconditioned Flow Matching: MNIST Table 1 reproduction
+# Preconditioned Flow Matching · MNIST Table 1 reproduction
 
-Private working package for the NeurIPS 2026 ML Intern Reproductions challenge. The published result is a reference, not our result. The reduced CPU plumbing check is not the authorized Colab Pro pilot or full reproduction.
+This is the private integration branch for the NeurIPS 2026 ML Intern Reproductions entry. It combines the pinned runner, analysis and tests, technical report, and reviewed Hugging Face staging tree. It is **not** a public release, a submission, or a claim of reproduction. Candidate results are not present in this snapshot; smoke and calibration runs are diagnostic only.
 
-## Experiment
+## Start here
 
-A class-conditional, latent MNIST generator is trained directly or after a learned invertible transform. Each variant shares the 64-dimensional VAE. The active parameter counts used by the three core configurations are 3,372,427 (reconstructed unpreconditioned control), 3,374,401 (NF total), and 3,372,390 (FM total). The paper reports each rounded to 3.37M. The released default unpreconditioned recipe is smaller; the exact author architecture of the enlarged control is not specified.
+| Need | Path |
+|---|---|
+| Full scientific protocol, published Table 1, calibration, limitations and verdict gates | [Replication report](docs/FULL_REPLICATION_REPORT.md) |
+| Run inventory, failed attempts, and candidate result placeholders | [Experiment ledger](docs/EXPERIMENT_LEDGER.md) |
+| Exact bounded experiment and launcher interface | [Candidate protocol](docs/CANDIDATE.md), [candidate launcher](scripts/modal_job.py) |
+| Pinned local or provider environment and entry point | [Environment](env/requirements.txt), [setup](env/setup.sh), [profiles](configs/profiles.yaml), [runner](scripts/run_experiment.py), [Colab smoke notebook](notebooks/colab_smoke.ipynb) |
+| Independent image metrics, inference timing and paired aggregation | [Evaluator](scripts/evaluate.py), [timing](scripts/time_sampling.py), [aggregator](scripts/aggregate_candidate_results.py), [synthetic aggregator tests](tests/test_aggregate_candidate_results.py) |
+| Private staging for reproduction and interactive Explainer Spaces | [Hub staging index](hub-staging/README.md), [reproduction Space](hub-staging/submission/README.md), [Explainer](hub-staging/explainer/README.md) |
+| Reviewed engineering evidence, trace card draft, approval gates | [Reviewed logs](hub-staging/submission/reproduction/engineering/README.md), [trace card](hub-staging/trace_dataset/README.md), [readiness](hub-staging/STAGING.md), [submission checklist](docs/SUBMISSION.md) |
 
-The challenge card's pinned revision, `12b8d7722c01a709447cbc11d893e218b1f31793`, contains only website assets. Runnable author source is pinned to `3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6`. The [protocol](docs/PROTOCOL.md) documents the significance of the pin, recipe deviations, decision rules and separation of reference from experimental values.
+## Frozen scope
 
-## Quick start
+- [Official claim card](https://neurips-2026-mlintern-repro-papers.static.hf.space/index.html#2603.02337) and [paper v5](https://arxiv.org/abs/2603.02337v5), Table 1. The card's author-code revision `12b8d7722c01a709447cbc11d893e218b1f31793` contains only project-site assets. Runnable upstream is pinned at [`3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6`](https://github.com/ahxmeds/preconditioned-flow-matching/tree/3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6).
+- Candidate launcher pinned at [`f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5`](https://github.com/fabrizziomcl/preconditioned-flow-matching-repro/commit/f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5). Compare enlarged unpreconditioned (3,372,427 active parameters), NF (3,374,401), and FM (3,372,390), sharing one VAE within each training seed. The exact author-enlarged architecture is not known.
+- Bounded Modal design: one NVIDIA L4 per invocation, distinct training seeds 0 and 1, sample/reference seed 42, 100 VAE epochs, 250 main epochs for each method, NF 15,000 preconditioner steps, FM 250 preconditioner epochs. The primary point generates and independently scores 3,000 balanced digits per method per seed, 60 main ODE evaluations each plus 60 inverse ODE evaluations for FM. NF has a timed direct inverse; zero inverse ODE evaluations does not mean zero compute. The 130-output timing-only sweep is not quality evidence.
+- The upstream training split includes official MNIST test data in its latent flows; our independent test reference is therefore not held out from the generator. The paper does not fully specify the metric protocol. Treat directional comparisons separately from exact numerical reproduction.
 
-Use Python 3.12 and Git. A fresh local virtual environment is recommended. For an NVIDIA runtime, ensure a supported driver, then run:
+## Run the local plumbing check
 
 ```bash
 bash env/setup.sh && python scripts/run_experiment.py --profile smoke --device auto --provider local --output runs/local-smoke
 ```
 
-For an explicit CPU-only local test, prefix the setup command with `PFM_CPU_WHEELS=1` and pass `--device cpu`. Each smoke variant trains at a much smaller scale and generates 20 samples by default. This is a wiring check. Use the supplied Colab notebook for the requested GPU pilot. The full profile consumes far more resources; never start it on paid infrastructure without an approved budget and stop condition. See the [submission checklist](docs/SUBMISSION.md) and [explainer staging](spaces/explainer/).
+For a CPU-only installation, use `PFM_CPU_WHEELS=1 bash env/setup.sh` and `--device cpu`. The smoke pass is a reduced software test, not a reproduction. For scientific work use only the separately authorized bounded launcher, not the heavy legacy `full --budget all` defaults. No Space UI launches compute.
 
-Each run directory contains the resolved configs, per-stage logs, dependency list, manifest, decoded samples, metric JSON, and timing files. Keep any checkpoints private until separately reviewed. Independent metrics aren't presumed identical to the authors' undisclosed definitions. The full run stores original decoded outputs and records any metric subsampling explicitly.
+When both complete native per-seed evidence exports are available privately:
 
-## Present evidence
+```bash
+python scripts/aggregate_candidate_results.py \
+  --candidate /path/to/seed-0-export --candidate /path/to/seed-1-export \
+  --output-dir reports/candidate
+```
 
-- The local reduced CPU run exercised training, sampling/inversion, VAE decoding, and the dependency-light independent metric path for the three core variants.
-- Colab GPU runtime and its budget have not yet been verified. No full Modal run, public Space, Hub trace upload, or submission has occurred.
-- No numerical reproduction verdict has been reached. Small-sample metrics and CPU smoke latencies are not Table 1 evidence or reliable GPU estimates.
+This validates provenance and writes `results.json` and `REPORT.md`. Without both validated seeds it does not assert paired conclusions. A preliminary report needs the explicit preliminary flag and should not be promoted to a final verdict.
+
+## Release is not ready
+
+The staging tree contains reviewed/redacted engineering logs and Space drafts. It contains no private raw logs or agent transcript, no candidate measurements, and no published trace dataset. The draft result is inconclusive pending review of completed candidate evidence; do not fill gaps with literature or smoke numbers. Validate scientific artifacts, full sanitized successful and failed logs, public trace, both Spaces, and form access before publication or submission. The user writes the personal takeaway and the Explainer's personal README section. Publication and submission each require authorization.

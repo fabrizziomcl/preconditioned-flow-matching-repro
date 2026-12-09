@@ -1,0 +1,3 @@
+# Submission packaging
+
+Private review only. Keep paper references, engineering results and any later bounded candidate outcomes separate. The verdict remains preliminary inconclusive and no candidate results are staged. Check both seeds' anchor numbers internally, verify measurement scope and full log inventory, then reassess. Hugging Face publication, trace release and submitting the form require their own approval. Never include private messages, native history, credentials or host paths. The participant writes the personal takeaway and Explainer note. No paid compute control is exposed in either UI.

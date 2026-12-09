@@ -1,0 +1,3 @@
+START fm_common_evaluation: cpu
+{"fid": 31.144802106814744, "mmd_squared": 0.22152809383805927, "precision": 1.0, "recall": 0.0}
+END fm_common_evaluation: complete (1.712s)

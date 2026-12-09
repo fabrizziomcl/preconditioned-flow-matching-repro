@@ -1,0 +1,41 @@
+{
+  "gpu": null,
+  "device": "cpu",
+  "num_samples": 20,
+  "batch_size": 10,
+  "warmups": 1,
+  "end_to_end_repeats": 2,
+  "main_solver": "rk4",
+  "main_steps": 2,
+  "main_nfe": 8,
+  "inverse_solver": "rk4",
+  "inverse_steps": 2,
+  "inverse_nfe": 8,
+  "total_nfe": 16,
+  "inverse_kind": "flow_matching",
+  "seed": 42,
+  "measurement": "medians; synchronized; excludes model load, host transfer, noise creation and file I/O",
+  "main_ms": 58.260729499977515,
+  "inverse_ms": 32.50757400002158,
+  "decode_ms": 1.2729929999863998,
+  "end_to_end_ms": 89.70272700003079,
+  "end_to_end_ms_raw": [
+    86.72403200000645,
+    92.68142200005514
+  ],
+  "samples_per_second": 111.47933105753371,
+  "batches": [
+    {
+      "size": 10,
+      "main_ms": 58.25632799997038,
+      "inverse_ms": 30.979528999978356,
+      "decode_ms": 1.243378000026496
+    },
+    {
+      "size": 10,
+      "main_ms": 58.26513099998465,
+      "inverse_ms": 34.0356190000648,
+      "decode_ms": 1.3026079999463036
+    }
+  ]
+}

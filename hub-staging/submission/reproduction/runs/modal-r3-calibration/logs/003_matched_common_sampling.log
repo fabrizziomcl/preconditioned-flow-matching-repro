@@ -1,0 +1,2 @@
+START matched_common_sampling: cuda:0
+END matched_common_sampling: complete (4.592s)

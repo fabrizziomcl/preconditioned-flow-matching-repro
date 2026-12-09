@@ -1,0 +1,4 @@
+START fm_flow: cpu
+Encoding MNIST latents with the learned flow
+epochs 1  loss=1.37377
+END fm_flow: complete (0.344s)

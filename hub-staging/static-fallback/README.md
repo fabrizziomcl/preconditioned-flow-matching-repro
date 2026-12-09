@@ -1,0 +1,7 @@
+# No-cost Static Spaces fallback
+
+This is an alternative to the existing Gradio drafts, not a change to their SDK. Hugging Face says [Static Spaces are free for everyone](https://huggingface.co/docs/hub/spaces-overview#hardware-resources); creating compute-backed Space types generally requires a paid account, with limited free-personal [ZeroGPU](https://huggingface.co/docs/hub/spaces-zerogpu) Gradio slots. No paid plan or eligibility is assumed here.
+
+The [Explainer rules](https://huggingface.co/Neurips-2026-MLIntern-Repro) allow a visualization or interactive Space and do not require Gradio for this category. The core submission calls for a public Space containing runnable code, environment, results, logs, verdict, and trace link; that text does not specify a Gradio SDK. A static public Space could host them and give reviewers a local CLI entry point. **Form acceptance and organizer eligibility for a particular static Space are not verified.** The submission form itself is Gradio, which says nothing about the submitted Space SDK.
+
+From a checkout of `hub-staging`, run `python hub-staging/static-fallback/build_static.py --output ./private-static-review` to create two local alternatives. This uses no GPU or hosting. Start `python -m http.server --directory private-static-review` and open `/explainer/` or `/submission/` to review. The build copies only the already-redacted branch evidence. These local packages are not approved for publication. Check logs, links, the required trace, personal note, and form separately before approving release.

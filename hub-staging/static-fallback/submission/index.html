@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Preconditioned Flow Matching Reproduction</title><link rel="stylesheet" href="style.css">
+<main><header><p class="eyebrow">Research reproducibility · arXiv:2603.02337v5</p><h1>Preconditioned Flow Matching</h1><p>Table 1 · Class-conditional latent MNIST</p></header>
+<section><h2>Current verdict</h2><p id="verdict" class="note">Preliminary inconclusive: diagnostics alone do not establish the main claim.</p><p id="summary">Read the results record to separate paper values from observed measurements.</p></section>
+<section><h2>Download and rerun</h2><p>This static page does not train any models. The Space repository contains the runnable experiment and the exact inputs required by the CLI.</p><div class="tiles">
+<a class="tile" href="reproduction/README.md">One-command runner</a><a class="tile" href="reproduction/docs/CANDIDATE.md">Frozen caps and CLI steps</a><a class="tile" href="reproduction/candidate-plan.json">Candidate configuration</a><a class="tile" href="reproduction/env/requirements.txt">Pinned environment file</a><a class="tile" href="results.json">Results and scope</a>
+<a class="tile" href="reproduction/configs/profiles.yaml">Experiment configurations</a><a class="tile" href="reproduction/engineering/README.md">Recovered reviewed logs and timings</a><a class="tile" href="evidence.json">Verdict and release-status record</a>
+</div></section>
+<section><h2>Trace and build entry</h2><p id="status" class="muted">Live public links are pending. No URL is inferred or invented.</p><div id="links"></div></section></main>
+<script>
+"use strict";const by=id=>document.getElementById(id);
+fetch("evidence.json").then(r=>{if(!r.ok)throw new Error("Unavailable");return r.json()}).then(e=>{
+ if(e.verdict_evidence)by("verdict").textContent=(e.verdict||"Unassessed")+" · "+e.verdict_evidence;
+ if(e.results_summary)by("summary").textContent=e.results_summary;
+ for(const [k,label] of [["agent_trace_url","Sanitized Hub session trace"],["explainer_url","Interactive Explainer"]]){
+  if(typeof e[k]!=="string")continue;
+  const url=new URL(e[k]);if(url.protocol!=="https:"||url.hostname!=="huggingface.co")continue;
+  const p=document.createElement("p"),a=document.createElement("a");a.href=url.href;a.textContent=label;p.append(a);by("links").append(p)
+ }
+}).catch(()=>{});
+</script></html>

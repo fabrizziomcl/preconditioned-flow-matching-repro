@@ -1,0 +1,19 @@
+{
+  "paper_id": "2603.02337",
+  "paper_version": "v5",
+  "target": "Table 1, class-conditional latent MNIST",
+  "stage": "staged privately; preliminary only",
+  "verdict": "inconclusive",
+  "verdict_evidence": "The reduced runs confirm that the pipeline executes, but they do not test the Table 1 claim at research scale. The evidence is insufficient to verify or falsify learned preconditioning.",
+  "agent_trace_url": null,
+  "explainer_url": null,
+  "compute_provider": "local, modal",
+  "ran_on_modal": true,
+  "results_summary": "Reference, observed diagnostics, and planned bounded comparison are recorded separately. Two-seed research results are not staged; no claim outcome is inferred from CPU smoke or L4 calibration.",
+  "all_referenced_logs_present": true,
+  "agent_trace_status": "Not present in this branch. No dataset URL.",
+  "reviewed_modal_logs_complete": true,
+  "log_coverage_scope": "All recorded CPU/Modal diagnostic and calibration stages, plus recorded R1/R2 startup failures. Candidate logs/results not staged.",
+  "candidate_source_revision": "f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5",
+  "candidate_results_present": false
+}

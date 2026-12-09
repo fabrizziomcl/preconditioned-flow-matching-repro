@@ -1,0 +1,385 @@
+{
+  "schema": "neurips26-repro/v1",
+  "paper_id": "2603.02337",
+  "paper_version": "v5",
+  "target": "Table 1, class-conditional latent MNIST",
+  "verdict": "inconclusive",
+  "verdict_scope": "preliminary evidence status only",
+  "reason": "The reduced runs confirm that the pipeline executes, but they do not test the Table 1 claim at research scale. The evidence is insufficient to verify or falsify learned preconditioning.",
+  "reference": {
+    "source": "https://arxiv.org/html/2603.02337v5#S5.T1",
+    "mmd_multiplier_in_table": 1000,
+    "reported": {
+      "matched": {
+        "params_rounded": 3370000,
+        "fid": 5.42,
+        "mmd_table_value": 75.46,
+        "precision": 0.5869,
+        "recall": 0.2618
+      },
+      "nf": {
+        "params_rounded": 3370000,
+        "fid": 2.74,
+        "mmd_table_value": 2.95,
+        "precision": 0.7271,
+        "recall": 0.3561
+      },
+      "fm": {
+        "params_rounded": 3370000,
+        "fid": 3.98,
+        "mmd_table_value": 3.02,
+        "precision": 0.844,
+        "recall": 0.5486
+      }
+    }
+  },
+  "scientific_reproduction_results": [],
+  "diagnostic_or_pending_review_runs": [
+    {
+      "id": "cpu-smoke-final",
+      "provider": "local",
+      "profile": "smoke",
+      "status": "complete",
+      "scientific_evidence": false,
+      "evidence_class": "diagnostic-only",
+      "archived_log_count": 17,
+      "missing_referenced_artifacts": [],
+      "variants": {
+        "matched": {
+          "parameters": 3372427,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 31.115712475316037,
+                  "mmd_squared": 0.2215278910206795,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": null,
+                "batch_size": 10,
+                "main_ms": 91.71980850004502,
+                "inverse_ms": 0,
+                "decode_ms": 1.5196350000223902,
+                "end_to_end_ms": 88.88133549999111,
+                "samples_per_second": 112.50956057023919,
+                "main_nfe": 8,
+                "inverse_nfe": 0,
+                "num_samples": 20
+              }
+            }
+          }
+        },
+        "nf": {
+          "parameters": 3374401,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 30.99303381843169,
+                  "mmd_squared": 0.21924506703563007,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": null,
+                "batch_size": 10,
+                "main_ms": 55.41762400002881,
+                "inverse_ms": 0.9347365000280661,
+                "decode_ms": 1.2030914999172637,
+                "end_to_end_ms": 60.869695999997475,
+                "samples_per_second": 164.28536130688767,
+                "main_nfe": 8,
+                "inverse_nfe": 0,
+                "num_samples": 20
+              }
+            }
+          }
+        },
+        "fm": {
+          "parameters": 3372390,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 31.144802106814744,
+                  "mmd_squared": 0.22152809383805927,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": null,
+                "batch_size": 10,
+                "main_ms": 58.260729499977515,
+                "inverse_ms": 32.50757400002158,
+                "decode_ms": 1.2729929999863998,
+                "end_to_end_ms": 89.70272700003079,
+                "samples_per_second": 111.47933105753371,
+                "main_nfe": 8,
+                "inverse_nfe": 8,
+                "num_samples": 20
+              }
+            }
+          }
+        }
+      },
+      "log_policy": "All 17 manifest-referenced local CPU stage-attempt logs were second-pass reviewed and included."
+    },
+    {
+      "id": "modal-l4-smoke",
+      "provider": "modal",
+      "profile": "smoke",
+      "status": "complete",
+      "scientific_evidence": false,
+      "evidence_class": "diagnostic-only",
+      "archived_log_count": 14,
+      "missing_referenced_artifacts": [],
+      "variants": {
+        "matched": {
+          "parameters": 3372427,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 30.26941430316555,
+                  "mmd_squared": 0.21142770285508838,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "batch_size": 10,
+                "main_ms": 11.371129999998786,
+                "inverse_ms": 0,
+                "decode_ms": 1.6980909999997351,
+                "end_to_end_ms": 13.117343499999379,
+                "samples_per_second": 762.3494802892425,
+                "main_nfe": 8,
+                "inverse_nfe": 0,
+                "num_samples": 20
+              }
+            }
+          }
+        },
+        "nf": {
+          "parameters": 3374401,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 30.139984749611408,
+                  "mmd_squared": 0.20957403100639738,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "batch_size": 10,
+                "main_ms": 11.794196000003865,
+                "inverse_ms": 4.223520000003589,
+                "decode_ms": 2.0008649999994077,
+                "end_to_end_ms": 17.776519999998186,
+                "samples_per_second": 562.5397996908855,
+                "main_nfe": 8,
+                "inverse_nfe": 0,
+                "num_samples": 20
+              }
+            }
+          }
+        },
+        "fm": {
+          "parameters": 3372390,
+          "points": {
+            "common": {
+              "metrics": {
+                "protocol": "smoke/independent-dct",
+                "metrics": {
+                  "fid": 30.17036727193883,
+                  "mmd_squared": 0.21051345549986755,
+                  "precision": 1,
+                  "recall": 0
+                },
+                "n_generated": 20,
+                "n_reference": 20
+              },
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "batch_size": 10,
+                "main_ms": 10.570208499999012,
+                "inverse_ms": 11.342035999998501,
+                "decode_ms": 1.6669905000021856,
+                "end_to_end_ms": 23.52032399999615,
+                "samples_per_second": 425.164211173351,
+                "main_nfe": 8,
+                "inverse_nfe": 8,
+                "num_samples": 20
+              }
+            }
+          }
+        }
+      },
+      "log_policy": "All 13 referenced stages and the wrapper are staged as reviewed/redacted logs."
+    },
+    {
+      "id": "modal-r3-calibration",
+      "provider": "modal",
+      "profile": "calibration",
+      "status": "complete",
+      "scientific_evidence": false,
+      "evidence_class": "engineering-only",
+      "archived_log_count": 11,
+      "missing_referenced_artifacts": [],
+      "notes": "Timing only, capped training. No scientific scores, generated grids or weights supplied.",
+      "sample_counts": {
+        "generated": 130,
+        "independent_generated": 0,
+        "independent_reference": 0
+      },
+      "variants": {
+        "matched": {
+          "parameters": 3372427,
+          "points": {
+            "common": {
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "num_samples": 130,
+                "batch_size": 128,
+                "main_nfe": 48,
+                "inverse_nfe": 0,
+                "main_ms": 167.49492200000304,
+                "inverse_ms": 0,
+                "decode_ms": 29.83722599999794,
+                "end_to_end_ms": 196.38918200000433,
+                "samples_per_second": 651.7670611815939
+              }
+            }
+          }
+        },
+        "nf": {
+          "parameters": 3374401,
+          "points": {
+            "common": {
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "num_samples": 130,
+                "batch_size": 128,
+                "main_nfe": 48,
+                "inverse_nfe": 0,
+                "main_ms": 97.67117399999847,
+                "inverse_ms": 4.589172000009967,
+                "decode_ms": 27.4629709999914,
+                "end_to_end_ms": 120.78666900001167,
+                "samples_per_second": 1059.71959538008
+              }
+            }
+          }
+        },
+        "fm": {
+          "parameters": 3372390,
+          "points": {
+            "common": {
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "num_samples": 130,
+                "batch_size": 128,
+                "main_nfe": 48,
+                "inverse_nfe": 48,
+                "main_ms": 94.79040300001884,
+                "inverse_ms": 85.36023400000659,
+                "decode_ms": 26.987409000014395,
+                "end_to_end_ms": 200.1575799999955,
+                "samples_per_second": 639.4961409905279
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "engineering_failure_reports": {
+    "r1": "CRLF startup failure; wrapper only; no stages existed.",
+    "r2": "Remote hydration/import failure; provider log only; no wrapper or stages existed."
+  },
+  "candidate_plan": {
+    "status": "planned; candidate results not staged",
+    "evidence_class": "bounded independent comparison, not exact Table 1 reproduction",
+    "candidate_source_revision": "f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5",
+    "upstream_revision": "3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6",
+    "training_seeds": [
+      0,
+      1
+    ],
+    "sample_seed": 42,
+    "batch_size": 128,
+    "variants": {
+      "matched": 3372427,
+      "nf": 3374401,
+      "fm": 3372390
+    },
+    "training_caps": {
+      "vae_epochs": 100,
+      "main_field_epochs_per_variant": 250,
+      "nf_preconditioner_optimizer_updates": 15000,
+      "fm_preconditioner_epochs": 250
+    },
+    "primary": {
+      "budget": "g7-anchor",
+      "phase": "evaluate",
+      "generated_per_variant": 3000,
+      "independent_generated_per_variant": 3000,
+      "independent_reference_per_variant": 3000,
+      "main_steps": 15,
+      "fm_inverse_steps": 15
+    },
+    "timing_only": {
+      "budget": "sweep",
+      "phase": "sample",
+      "generated_per_variant_per_point": 130,
+      "total_ode_nfe": [
+        60,
+        120,
+        240
+      ],
+      "metric_scoring": false
+    },
+    "production_caps": {
+      "one_accelerator_type": "NVIDIA L4",
+      "containers_concurrent": 1,
+      "provider_hard_timeout_seconds_per_seed": 57600,
+      "shutdown_reserve_seconds": 120,
+      "attempts_per_stage": 1,
+      "stage_minutes": {
+        "vae": 270,
+        "matched": 120,
+        "nf-pre": 270,
+        "nf-flow": 120,
+        "fm-pre": 105,
+        "fm-flow": 45,
+        "anchor-metrics": 20,
+        "equal-nfe-timing": 10
+      }
+    },
+    "ui_launches_compute": false
+  }
+}

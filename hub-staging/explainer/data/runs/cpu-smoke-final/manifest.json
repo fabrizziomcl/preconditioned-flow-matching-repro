@@ -1,0 +1,296 @@
+{
+  "status": "complete",
+  "profile": "smoke",
+  "upstream": "3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6",
+  "provider": "local",
+  "signature": {
+    "profile": "smoke",
+    "device": "cpu",
+    "provider": "local",
+    "seed": 0,
+    "sample_seed": 42,
+    "num_samples": null,
+    "batch_size": null,
+    "eval_samples": null,
+    "reference_samples": null,
+    "variants": [
+      "matched",
+      "nf",
+      "fm"
+    ],
+    "budget": "common",
+    "threads": 2
+  },
+  "runs": [
+    {
+      "stage": "prepare_mnist",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/000_prepare_mnist.log",
+      "wall_seconds": 0.15225154200004454,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "shared_vae",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/001_shared_vae.log",
+      "sha256": "936b05f30f232e86bfc76a6dd58186412cdc5a1aa5e1f0084cfc072f1c78c4e3",
+      "artifact": "shared/vae/best.pt",
+      "wall_seconds": 0.1307815830000436,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "matched_flow",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "936b05f30f232e86bfc76a6dd58186412cdc5a1aa5e1f0084cfc072f1c78c4e3"
+      },
+      "log": "logs/002_matched_flow.log",
+      "sha256": "3615dbcaab3d39b0730795b02af23fa7f57152e589df76aea0dc3cc7e6a435c6",
+      "artifact": "matched/flow/last.pt",
+      "wall_seconds": 0.6935559199999943,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 0.008671170999832611
+      }
+    },
+    {
+      "stage": "matched_common_sampling",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/003_matched_common_sampling.log",
+      "wall_seconds": 0.47546630800002276,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "matched_common_evaluation",
+      "status": "complete",
+      "inputs_sha256": {
+        "matched/samples/images.npy": "c878e62e75c0e5a25f98a57c258c277f5c4325099d50dcb3f7d33ed6b3cc2450",
+        "matched/samples/labels.npy": "82575399667322daca26e92d5ad9dfa9b845d6f6476f57d191db7229606648e7"
+      },
+      "log": "logs/004_matched_common_evaluation.log",
+      "sha256": "56a4ed4e48921cdc42ee935be854ee74e20f63972e9f8b761f45479e219248db",
+      "artifact": "matched/samples/metrics.json",
+      "wall_seconds": 1.8632449909999877,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "nf_preconditioner",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "936b05f30f232e86bfc76a6dd58186412cdc5a1aa5e1f0084cfc072f1c78c4e3"
+      },
+      "log": "logs/005_nf_preconditioner.log",
+      "sha256": "2677e090821bf828d66338197dd69398f85430d871ddf01fff9a1149d3d01b2a",
+      "artifact": "nf/preconditioner/last.pt",
+      "wall_seconds": 0.07628737599998203,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 0.0011203319999140149,
+        "nf_forward_transform": 0.0010455980000187992
+      }
+    },
+    {
+      "stage": "nf_flow",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "936b05f30f232e86bfc76a6dd58186412cdc5a1aa5e1f0084cfc072f1c78c4e3",
+        "nf/preconditioner/last.pt": "2677e090821bf828d66338197dd69398f85430d871ddf01fff9a1149d3d01b2a"
+      },
+      "log": "logs/006_nf_flow.log",
+      "sha256": "c51f9a56cc5a266fb5da600f09c2ce0916a482641712767352c869ce417accfb",
+      "artifact": "nf/flow/last.pt",
+      "wall_seconds": 0.32774114599999393,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 0.007611233000147877,
+        "nf_forward_transform": 0.005976753000140889
+      }
+    },
+    {
+      "stage": "nf_common_sampling",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/007_nf_common_sampling.log",
+      "wall_seconds": 0.34527427900002294,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "nf_common_evaluation",
+      "status": "complete",
+      "inputs_sha256": {
+        "nf/samples/images.npy": "ef9ce2ff9acf8965bb59ee15280089131eb94b0add9a3f5340f164257ffc879c",
+        "nf/samples/labels.npy": "82575399667322daca26e92d5ad9dfa9b845d6f6476f57d191db7229606648e7"
+      },
+      "log": "logs/008_nf_common_evaluation.log",
+      "sha256": "33284cdbda1fdc3a290ab2b31e6f1f7d7b61417ca43527bf20f905caa35b066f",
+      "artifact": "nf/samples/metrics.json",
+      "wall_seconds": 1.670389666999995,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "fm_preconditioner",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "936b05f30f232e86bfc76a6dd58186412cdc5a1aa5e1f0084cfc072f1c78c4e3"
+      },
+      "log": "logs/009_fm_preconditioner.log",
+      "sha256": "53d7b2a58afbb05d8acc4b2dfd8bc3d47af89f6cb360e9402ef198788e85fd96",
+      "artifact": "fm/preconditioner/best.pt",
+      "wall_seconds": 0.1886111940000319,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 0.006996806999950422
+      }
+    },
+    {
+      "stage": "fm_flow",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "936b05f30f232e86bfc76a6dd58186412cdc5a1aa5e1f0084cfc072f1c78c4e3",
+        "fm/preconditioner/best.pt": "53d7b2a58afbb05d8acc4b2dfd8bc3d47af89f6cb360e9402ef198788e85fd96"
+      },
+      "log": "logs/010_fm_flow.log",
+      "sha256": "e85875c8db82c6336b91831940281801ee0dbb707900fde4ba294d1ee4a13028",
+      "artifact": "fm/flow/last.pt",
+      "wall_seconds": 0.3437255879999839,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 0.005082474999881015,
+        "fm_latent_cache_inclusive": 0.05340484999999262
+      }
+    },
+    {
+      "stage": "fm_common_sampling",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/011_fm_common_sampling.log",
+      "wall_seconds": 0.4914209840000012,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "fm_common_evaluation",
+      "status": "complete",
+      "inputs_sha256": {
+        "fm/samples/images.npy": "da2ecb58b11536bf3b3a4ea062994590c91c2dbdd037dbca6b2adc5eabf2541e",
+        "fm/samples/labels.npy": "82575399667322daca26e92d5ad9dfa9b845d6f6476f57d191db7229606648e7"
+      },
+      "log": "logs/012_fm_common_evaluation.log",
+      "sha256": "56438f773e9cdf64f47f6de6861b2395eab3d0af1b6323d30fc3a704c089287e",
+      "artifact": "fm/samples/metrics.json",
+      "wall_seconds": 1.7116323110000167,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "prepare_mnist",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/013_prepare_mnist.log",
+      "wall_seconds": 0.11530233600001338,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "matched_common_sampling",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/014_matched_common_sampling.log",
+      "wall_seconds": 0.5081109490000699,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "nf_common_sampling",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/015_nf_common_sampling.log",
+      "wall_seconds": 0.3601646350000465,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "fm_common_sampling",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/016_fm_common_sampling.log",
+      "wall_seconds": 0.5014840169999388,
+      "component_seconds_nonadditive": {}
+    }
+  ],
+  "variants": {
+    "matched": {
+      "parameters": 3372427,
+      "parameters_by_stage": {
+        "flow": 3372427
+      },
+      "points": {
+        "common": {
+          "timing": "matched/samples/timing.json",
+          "metrics": "matched/samples/metrics.json",
+          "grid": "matched/samples/grid.png",
+          "total_nfe": 8
+        }
+      }
+    },
+    "nf": {
+      "parameters": 3374401,
+      "parameters_by_stage": {
+        "flow": 2315585,
+        "preconditioner": 1058816
+      },
+      "points": {
+        "common": {
+          "timing": "nf/samples/timing.json",
+          "metrics": "nf/samples/metrics.json",
+          "grid": "nf/samples/grid.png",
+          "total_nfe": 8
+        }
+      }
+    },
+    "fm": {
+      "parameters": 3372390,
+      "parameters_by_stage": {
+        "flow": 2315585,
+        "preconditioner": 1056805
+      },
+      "points": {
+        "common": {
+          "timing": "fm/samples/timing.json",
+          "metrics": "fm/samples/metrics.json",
+          "grid": "fm/samples/grid.png",
+          "total_nfe": 16
+        }
+      }
+    }
+  },
+  "sources": {
+    "paper": "https://arxiv.org/abs/2603.02337v5",
+    "card": "https://neurips-2026-mlintern-repro-papers.static.hf.space/data/p/2603.02337.json",
+    "card_commit": "12b8d7722c01a709447cbc11d893e218b1f31793",
+    "code_commit": "3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6",
+    "deviation": "Card revision predates the released MNIST training code."
+  },
+  "sample_counts": {
+    "generated": 20,
+    "independent_generated": 20,
+    "independent_reference": 20
+  },
+  "environment": {
+    "python": "3.12.16",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "torch": "2.8.0+cpu",
+    "torch_cuda": null,
+    "gpu": null,
+    "torch_num_threads": 2
+  },
+  "warnings": [
+    "Exact matched enlarged architecture not released. Reconstructed with base width 311, final hidden width 84; not dormant padding.",
+    "Training retains pinned upstream hyperparameters, including FM recipe epoch-count differences from v5 Appendix I.",
+    "VAE fits train and selects on official test; upstream latent training uses train+test. Official test reference is not held out for these candidates.",
+    "Default common sampler harmonizes solver and main budget; native and matched-total-NFE points are separately labeled.",
+    "NF inverse's coupling-network evaluations are not ODE NFE; its latency remains in total.",
+    "Independent scores are not authentication of unknown Table 1 metric definitions.",
+    "Profile full runs one seed and pinned upstream training in one process, not the authors’ unspecified per-run DDP setup.",
+    "NON-EVIDENCE: reduced smoke with deterministic stratified subsets, one train epoch/tiny VAE, omitted perceptual loss and tiny sampler; never compare its scores to Table 1."
+  ],
+  "mnist_files": {
+    "t10k-images-idx3-ubyte": "0fa7898d509279e482958e8ce81c8e77db3f2f8254e26661ceb7762c4d494ce7",
+    "t10k-labels-idx1-ubyte": "ff7bcfd416de33731a308c3f266cc351222c34898ecbeaf847f06e48f7ec33f2",
+    "train-images-idx3-ubyte": "ba891046e6505d7aadcbbe25680a0738ad16aec93bde7f9b65e87a2fc25776db",
+    "train-labels-idx1-ubyte": "65a50cbbf4e906d70832878ad85ccda5333a97f0f4c3dd2ef09a8a9eef7101c5"
+  }
+}
