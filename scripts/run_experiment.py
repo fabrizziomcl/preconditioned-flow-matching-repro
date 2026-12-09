@@ -25,7 +25,7 @@ VARIANTS = {
 
 def args_from_cli():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--profile", choices=("smoke", "calibration", "full"), default="smoke")
+    p.add_argument("--profile", choices=("smoke", "calibration", "candidate", "full"), default="smoke")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--data-dir", type=Path, default=ROOT / "data")
     p.add_argument("--upstream", type=Path, default=Path(os.getenv("PFM_UPSTREAM", str(ROOT / ".upstream"))))
@@ -38,14 +38,30 @@ def args_from_cli():
     p.add_argument("--eval-samples", type=int, help="Generated independent-metric sample count; default min(generated, 8900)")
     p.add_argument("--reference-samples", type=int, help="Independent-metric reference count; default min(generated, 8900)")
     p.add_argument("--variants", nargs="+", choices=tuple(VARIANTS), default=["matched", "nf", "fm"])
-    p.add_argument("--budget", choices=("common", "matched-nfe", "native", "all"), default="common")
-    p.add_argument("--resume", action="store_true", help="Skip verified completed stages and resume compatible upstream last.pt checkpoints.")
+    p.add_argument("--phase", choices=("all", "train", "sample", "evaluate", "score"), default="all",
+                   help="evaluate renders and scores verified checkpoints; score uses verified rendered images")
+    p.add_argument("--train-stages", nargs="+",
+                   choices=("vae", "matched", "nf-pre", "nf-flow", "fm-pre", "fm-flow", "small"),
+                   help="train phase only: ordered-by-dependency subset, preserving completed verified outputs")
+    p.add_argument("--budget", choices=("common", "g7-anchor", "matched-nfe", "sweep", "native", "all"),
+                   help="default g7-anchor for candidate, common otherwise")
+    for field in ("vae-epochs", "main-epochs", "nf-steps", "fm-pre-epochs"):
+        p.add_argument("--" + field, type=int, help="positive candidate training cap; immutable within an output run")
+    p.add_argument("--resume", action="store_true", help="Skip only completed and hash-verified stages; never use ambiguous last.pt.")
     p.add_argument("--threads", type=int, default=2)
     a = p.parse_args()
     if a.seed < 0 or a.sample_seed < 0 or a.threads < 1:
         p.error("non-negative seeds and positive thread count required")
     if len(set(a.variants)) != len(a.variants):
         p.error("variants must be distinct")
+    if a.train_stages:
+        allowed = {"vae"}
+        for name in a.variants:
+            allowed.update({f"{name}-pre", f"{name}-flow"} if name in {"nf", "fm"} else {name})
+        if (a.phase != "train" or len(set(a.train_stages)) != len(a.train_stages)
+                or not set(a.train_stages).issubset(allowed)):
+            p.error("--train-stages requires train phase, distinct names and variants in --variants")
+    a.budget = a.budget or ("g7-anchor" if a.profile == "candidate" else "common")
     return a
 
 
@@ -78,6 +94,86 @@ class Tee:
             stream.flush()
 
 
+
+def budget_points(budget, smoke, profile, inference):
+    if smoke:
+        return ("common",)  # explicit CLI validation rejects any other smoke budget
+    sweep = tuple(f"total-nfe-{4 * steps}" for steps in inference["sweep_total_rk4_steps"])
+    if budget == "sweep":
+        return sweep
+    if budget == "all":
+        return ("g7-anchor", *sweep, "common", "native")
+    return (budget,)
+
+
+def point_settings(tag, config, budget, profile, inference):
+    kind = config["preconditioner"]["type"]
+    uses_ode_inverse = kind == "flow_matching"
+    if "solver_steps" in profile:
+        steps = profile["solver_steps"]
+        return "rk4", steps, steps if uses_ode_inverse else 0
+    if budget == "native":
+        return (config["sampling"]["solver"], config["sampling"]["steps"],
+                config["preconditioner"].get("decode_steps", 0) if uses_ode_inverse else 0)
+    if budget == "g7-anchor":
+        return ("rk4", inference["g7_main_steps"],
+                inference["g7_fm_inverse_steps"] if uses_ode_inverse else 0)
+    if budget == "matched-nfe":
+        main, inverse = inference["shared_total_nfe"].get(tag, inference["shared_total_nfe"]["matched"])
+        return "rk4", main, inverse
+    if budget.startswith("total-nfe-"):
+        total_nfe = int(budget.rsplit("-", 1)[1])
+        total = total_nfe // 4
+        if total_nfe % 4 or total not in inference["sweep_total_rk4_steps"]:
+            raise ValueError(f"Unknown matched NFE point: {budget}")
+        inverse = total // 2 if uses_ode_inverse else 0
+        return "rk4", total - inverse, inverse
+    return inference["main_solver"], inference["main_steps"], (
+        inference["fm_inverse_steps"] if uses_ode_inverse else 0)
+
+
+def relative_hashes(out, files):
+    return {str(p.relative_to(out)): digest(p) for p in files}
+
+
+def verified_stage(out, rows, name, artifact, inputs=(), outputs=()):
+    """An artifact alone does not constitute completion, even a final last.pt."""
+    try:
+        expected = relative_hashes(out, inputs)
+        effects = relative_hashes(out, (artifact, *outputs))
+    except (OSError, ValueError):
+        return None
+    for row in reversed(rows):
+        if row.get("stage") != name:
+            continue
+        # Unsuccessful later runs with the same inputs invalidate this generation.
+        if row.get("inputs_sha256") != expected:
+            continue
+        if row.get("status") == "complete" and row.get("output_sha256") == effects:
+            return row
+        return None
+    return None
+
+
+def mnist_hashes(data_dir):
+    names = ("train-images", "train-labels", "t10k-images", "t10k-labels")
+    root = data_dir / "MNIST/raw"
+    files = [next(iter(root.glob(f"{name}-*-ubyte")), None) for name in names]
+    if any(f is None for f in files):
+        raise RuntimeError("missing required raw MNIST split files")
+    return {p.name: digest(p) for p in files}
+
+
+def candidate_caps(args, profile):
+    caps = {}
+    for field in ("vae_epochs", "main_epochs", "nf_steps", "fm_pre_epochs"):
+        value = getattr(args, field)
+        if value is not None and (args.profile != "candidate" or value <= 0):
+            raise ValueError(f"--{field.replace('_', '-')} is a positive candidate-profile cap")
+        if args.profile == "candidate":
+            caps[field] = value if value is not None else profile[field]
+    return caps
+
 def main():
     a = args_from_cli()
     import yaml
@@ -101,13 +197,24 @@ def main():
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     manifest_path = out / "manifest.json"
-    if manifest_path.exists() and not a.resume:
+    if a.phase == "score" and not manifest_path.exists():
+        raise RuntimeError("Score phase requires a completed sampling manifest")
+    if manifest_path.exists() and not (a.resume or a.phase in {"sample", "evaluate", "score"}):
         raise RuntimeError("Existing run; use a new output or pass --resume")
+    if a.phase in {"sample", "evaluate"} and not manifest_path.exists():
+        raise RuntimeError("Evaluation/sampling phase requires a completed training manifest")
     signature = {
         k: v for k, v in vars(a).items()
         if k not in {"resume", "output", "upstream", "data_dir"}
     }
     profile = profiles["profiles"][a.profile]
+    caps = candidate_caps(a, profile)
+    training_signature = {
+        "plan_version": 2, "profile": a.profile, "seed": a.seed, "variants": sorted(a.variants),
+        "training_caps": caps, "upstream": revision,
+        "training_source_sha256": digest(Path(__file__)),
+        "profile_sha256": digest(ROOT / "configs/profiles.yaml"),
+    }
     samples = a.num_samples if a.num_samples is not None else profile["num_samples"]
     batch = a.batch_size if a.batch_size is not None else profile["batch_size"]
     if samples < 10 or samples % 10 or batch < 1:
@@ -118,7 +225,9 @@ def main():
         raise ValueError("Evaluation counts must be balanced multiples of 10, bounded by available samples")
     smoke = a.profile == "smoke"
     calibration = a.profile == "calibration"
-    if calibration and (a.resume or a.num_samples is not None or a.batch_size is not None or a.budget != "common"):
+    if smoke and a.budget != "common":
+        raise ValueError("Smoke implements only the reduced engineering sampler")
+    if calibration and (a.resume or a.phase != "all" or a.num_samples is not None or a.batch_size is not None or a.budget != "common"):
         raise ValueError("Calibration requires fresh output and the fixed cap, sample and batch settings")
     calibrator = None
     if calibration:
@@ -128,7 +237,9 @@ def main():
         calibrator.install()
     manifest = {
         "status": "running", "profile": a.profile, "upstream": revision, "provider": a.provider,
-        "signature": signature, "runs": [], "variants": {},
+        "signature": signature, "training_signature": training_signature,
+        "runs": [], "variants": {}, "phase": a.phase,
+        "phase_history": [], "training_caps": caps,
         "evidence_use": "engineering_only" if (smoke or calibration) else "candidate_not_verdict",
         "sources": {
             "paper": "https://arxiv.org/abs/2603.02337v5",
@@ -148,7 +259,9 @@ def main():
             "Exact matched enlarged architecture not released. Reconstructed with base width 311, final hidden width 84; not dormant padding.",
             "Training retains pinned upstream hyperparameters, including FM recipe epoch-count differences from v5 Appendix I.",
             "VAE fits train and selects on official test; upstream latent training uses train+test. Official test reference is not held out for these candidates.",
-            "Default common sampler harmonizes solver and main budget; native and matched-total-NFE points are separately labeled.",
+            "g7-anchor is Appendix G.7-inspired (60 main NFE and 60 FM inverse NFE), NOT a known exact Table 1 solver setting. Legacy common has 600 main NFE, not 60.",
+            "Matched-total-NFE points share ODE evaluation count, not seconds; report actual measured milliseconds and throughput. NF direct inverse is not an ODE NFE.",
+            "At candidate default n=1000 and 2048 Inception features, the empirical FID covariance is rank deficient; candidate scores are sample-size-dependent.",
             "NF inverse's coupling-network evaluations are not ODE NFE; its latency remains in total.",
             "Independent scores are not authentication of unknown Table 1 metric definitions.",
             "Profile full runs one seed and pinned upstream training in one process, not the authors’ unspecified per-run DDP setup.",
@@ -156,13 +269,24 @@ def main():
             "NON-EVIDENCE: calibration uses real architectures and pinned training batch sizes but capped optimizer updates, capped validation and one FM cache batch. No independent quality scores are computed.",
             "FM generator calibration repeats the single encoded batch. Never resume from these checkpoints or report extrapolated quality. Model+optimizer projections exclude startup, data I/O, EMA, validation, evaluation and checkpoint costs.",
             "Inference calibration caps both ODE solves to 12 RK4 steps; timings are for that budget only."
-        ] if calibration else []) + (["NON-EVIDENCE: reduced smoke with deterministic stratified subsets, one train epoch/tiny VAE, omitted perceptual loss and tiny sampler; never compare its scores to Table 1."] if smoke else []),
+        ] if calibration else []) + ([
+            "CANDIDATE: all official MNIST latent rows and model capacities are retained; training caps and cosine schedule lengths are reduced and declared. Main epoch caps equalize data passes, not updates/FLOPs. Default sample/independent metric count is 1,000 per side; this is not Table 1 parity.",
+        ] if a.profile == "candidate" else []) + (["NON-EVIDENCE: reduced smoke with deterministic stratified subsets, one train epoch/tiny VAE, omitted perceptual loss and tiny sampler; never compare its scores to Table 1."] if smoke else []),
     }
     if manifest_path.exists():
         before = json.loads(manifest_path.read_text())
-        if before["signature"] != signature or before["upstream"] != revision:
-            raise RuntimeError("Resume requires identical run settings and revision")
+        if before.get("training_signature") != training_signature or before.get("upstream") != revision:
+            raise RuntimeError("Resume/evaluation requires matching verified training profile, seed, variants and source")
         manifest["runs"] = before["runs"]
+        manifest["variants"] = before["variants"]
+        manifest["mnist_files"] = before.get("mnist_files", {})
+        manifest["phase_history"] = before.get("phase_history", [])
+        manifest["training_complete"] = before.get("training_complete", False)
+        if before.get("training_environment"):
+            manifest["training_environment"] = before["training_environment"]
+    manifest["phase_history"].append({
+        "phase": a.phase, "provider": a.provider, "signature": signature, "status": "started",
+    })
     (out / "pip-freeze.txt").write_text(subprocess.check_output([sys.executable, "-m", "pip", "freeze"], text=True))
     write_json(manifest_path, manifest)
 
@@ -211,10 +335,23 @@ def main():
                 else:
                     cfg.update(epochs=profile["epochs"], encode_steps=2,
                                decode_steps=2, encoding_batch_size=10)
+        if caps:
+            config["vae"].update(epochs=caps["vae_epochs"], save_every=min(10, caps["vae_epochs"]))
+            config["training"].update(epochs=caps["main_epochs"],
+                                      save_every=min(10, caps["main_epochs"]), save_at=[caps["main_epochs"]])
+            if tag == "nf":
+                config["preconditioner"]["steps"] = caps["nf_steps"]
+            if tag == "fm":
+                config["preconditioner"].update(epochs=caps["fm_pre_epochs"],
+                                                save_every=min(10, caps["fm_pre_epochs"]))
         configs[tag] = config
         d = out / tag
         d.mkdir(exist_ok=True)
-        (d / "resolved_config.yaml").write_text(yaml.safe_dump(config, sort_keys=False))
+        config_file = d / "resolved_config.yaml"
+        encoded = yaml.safe_dump(config, sort_keys=False)
+        if config_file.exists() and config_file.read_text() != encoded:
+            raise RuntimeError(f"Resolved configuration changed for {tag}; use identical runtime settings")
+        config_file.write_text(encoded)
 
     original_latents = mnist._latents
     original_transform = mnist._transformed_latents
@@ -245,15 +382,12 @@ def main():
     NormalizingFlowPreconditioner.forward = wrap("nf_forward_transform", original_nf_forward)
 
     @contextmanager
-    def stage(name, runtime, checkpoint=None, inputs=()):
+    def stage(name, runtime, checkpoint=None, inputs=(), outputs=(), *, can_reuse=False):
         nonlocal active
-        existing = next((row for row in reversed(manifest["runs"]) if row["stage"] == name and row["status"] == "complete"), None)
-        inputs_sha256 = {str(p.relative_to(out)): digest(p) for p in inputs}
-        if (a.resume and checkpoint and existing and checkpoint.exists()
-            and existing.get("sha256") == digest(checkpoint)
-            and existing.get("inputs_sha256") == inputs_sha256):
+        if can_reuse and checkpoint and verified_stage(out, manifest["runs"], name, checkpoint, inputs, outputs):
             yield False
             return
+        inputs_sha256 = relative_hashes(out, inputs)
         run_log = out / "logs"
         run_log.mkdir(exist_ok=True)
         path = run_log / f"{len(manifest['runs']):03d}_{name}.log"
@@ -278,6 +412,7 @@ def main():
                 if checkpoint:
                     row["sha256"] = digest(checkpoint)
                     row["artifact"] = str(checkpoint.relative_to(out))
+                    row["output_sha256"] = relative_hashes(out, (checkpoint, *outputs))
                 row["status"] = "complete"
             except BaseException as exc:
                 row["status"] = "failed"
@@ -314,48 +449,104 @@ def main():
     shared = dict(configs["small"], output_dir=str(out / "shared"))
     vae_path = out / "shared" / "vae" / "best.pt"
 
-    def train(config, runtime, step, checkpoint, inputs=()):
-        with stage(f"{Path(config['output_dir']).name}_{step}", runtime, checkpoint, inputs) as run:
-            if run:
-                last = checkpoint.parent / "last.pt"
-                prior = [entry for entry in manifest["runs"][:-1] if entry["stage"] == f"{Path(config['output_dir']).name}_{step}"]
-                previous = prior[-1] if prior else None
-                may_resume = (
-                    a.resume and last.exists() and previous
-                    and previous.get("status") in {"running", "failed"}
-                    and previous.get("inputs_sha256") == manifest["runs"][-1].get("inputs_sha256")
-                )
-                mnist.train(config, runtime, SimpleNamespace(
-                    stage=step, resume=last if may_resume else None, vae_checkpoint=None if step == "vae" else vae_path,
-                    preconditioner_checkpoint=None,
-                ))
+    use_training = a.phase in {"all", "train"}
+    use_sampling = a.phase in {"all", "sample", "evaluate"}
+    use_scoring = a.phase in {"all", "evaluate", "score"}
+    budgets = budget_points(a.budget, smoke or calibration, profile, profiles["inference"])
 
-    def point(tag, config, budget):
-        if smoke or calibration:
-            return "rk4", profile["solver_steps"], profile["solver_steps"]
-        sampler = profiles["inference"]
-        if budget == "native":
-            return config["sampling"]["solver"], config["sampling"]["steps"], config["preconditioner"].get("decode_steps", 0)
-        if budget == "matched-nfe":
-            steps, inverse = sampler["shared_total_nfe"].get(tag, sampler["shared_total_nfe"]["matched"])
-            return sampler["main_solver"], steps, inverse
-        return sampler["main_solver"], sampler["main_steps"], sampler["fm_inverse_steps"]
+    def checkpoint_plan(tag):
+        checkpoint = out / tag / "flow" / "last.pt"
+        kind = configs[tag]["preconditioner"]["type"]
+        if kind == "none":
+            return checkpoint, None
+        basename = "best.pt" if kind == "flow_matching" else "last.pt"
+        return checkpoint, out / tag / "preconditioner" / basename
+
+    def checked_checkpoint(name, artifact, inputs=()):
+        return verified_stage(out, manifest["runs"], name, artifact, inputs)
+
+    def require_checkpoint(name, artifact, inputs=()):
+        row = checked_checkpoint(name, artifact, inputs)
+        if row is None:
+            raise RuntimeError(f"Missing or unverified completed artifact for {name}; "
+                               "do not use calibration or ambiguous last.pt files")
+        return row
+
+    def train(config, runtime, step, checkpoint, inputs=()):
+        name = f"{Path(config['output_dir']).name}_{step}"
+        with stage(name, runtime, checkpoint, inputs, can_reuse=a.resume) as run:
+            if not run:
+                return
+            if checkpoint.parent.exists():
+                # Never pass an ambiguous last.pt to upstream. Preserve failed artifacts.
+                quarantine = out / "quarantine" / f"{name}-{len(manifest['runs']):04d}"
+                quarantine.parent.mkdir(exist_ok=True)
+                checkpoint.parent.rename(quarantine)
+                manifest["runs"][-1]["quarantine"] = str(quarantine.relative_to(out))
+                write_json(manifest_path, manifest)
+            mnist.train(config, runtime, SimpleNamespace(
+                stage=step, resume=None, vae_checkpoint=None if step == "vae" else vae_path,
+                preconditioner_checkpoint=None,
+            ))
+
+    def score(point_dir, dest, runtime):
+        command = [
+            sys.executable, "-u", str(ROOT / "scripts/evaluate.py"),
+            "--images", str(point_dir / "images.npy"),
+            "--labels", str(point_dir / "labels.npy"),
+            "--data-dir", str(data_dir), "--output", str(dest),
+            "--device", str(runtime.device), "--samples", str(eval_count),
+            "--reference-samples", str(ref_count), "--seed", str(a.sample_seed),
+        ] + (["--smoke"] if smoke else [])
+        child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        try:
+            assert child.stdout is not None
+            for line in child.stdout:
+                print(line, end="", flush=True)
+            if child.wait():
+                raise RuntimeError(f"Metric script exit code {child.returncode}")
+        finally:
+            if child.poll() is None:
+                child.terminate()
+                try:
+                    child.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    child.kill()
+                    child.wait()
+
+    selected = set(a.train_stages) if a.train_stages else None
+
+    def selected_for(name):
+        return use_training and (selected is None or name in selected)
 
     try:
         with Runtime(shared, distributed=False) as runtime:
             if torch.cuda.is_available() and runtime.device.type == "cuda":
                 manifest["environment"]["gpu"] = torch.cuda.get_device_name(runtime.device)
-            with stage("prepare_mnist", runtime) as run:
-                if run:
+            if use_training:
+                with stage("prepare_mnist", runtime):
                     mnist.prepare(shared, runtime, SimpleNamespace())
-                    manifest["mnist_files"] = {
-                        p.name: digest(p) for p in sorted((data_dir / "MNIST/raw").glob("*-ubyte"))
-                    }
-            train(shared, runtime, "vae", vae_path)
+            observed = mnist_hashes(data_dir)
+            if manifest.get("mnist_files") and manifest["mnist_files"] != observed:
+                raise RuntimeError("MNIST data files differ from verified training provenance")
+            if not use_training and not (manifest.get("mnist_files") and manifest.get("training_complete")):
+                raise RuntimeError("Training must complete for all requested variants first")
+            manifest["mnist_files"] = observed
+            if use_training:
+                event_environment = dict(manifest["environment"], provider=a.provider)
+                if manifest.get("training_environment", event_environment) != event_environment:
+                    raise RuntimeError("All training chunks must keep the same provider, device and environment")
+                manifest["training_environment"] = event_environment
+            if selected_for("vae"):
+                train(shared, runtime, "vae", vae_path)
+            require_checkpoint("shared_vae", vae_path)
+
+        # All selected checkpoints must complete and verify before any expensive sample collection.
+        training_complete = True
         for tag in a.variants:
             cfg = configs[tag]
+            kind = cfg["preconditioner"]["type"]
             with Runtime(cfg, distributed=False) as runtime:
-                kind = cfg["preconditioner"]["type"]
                 stages = {"flow": sum(p.numel() for p in mnist._field(cfg, "flow").parameters())}
                 if kind == "normalizing_flow":
                     stages["preconditioner"] = sum(p.numel() for p in mnist._normalizing_flow(cfg).parameters())
@@ -364,62 +555,79 @@ def main():
                 total = sum(stages.values())
                 if tag in profiles["parameter_targets"] and total != profiles["parameter_targets"][tag]:
                     raise RuntimeError(f"{tag}: parameter count drift: {total}; expected {profiles['parameter_targets'][tag]}")
-                manifest["variants"][tag] = {"parameters": total, "parameters_by_stage": stages, "points": {}}
+                record = manifest["variants"].setdefault(tag, {"points": {}, "point_versions": {}})
+                record.update(parameters=total, parameters_by_stage=stages)
+                flow, prec = checkpoint_plan(tag)
+                deps = (vae_path, prec) if prec else (vae_path,)
+                do_flow = selected_for(f"{tag}-flow" if prec else tag)
+                pre_complete = True
+                if prec:
+                    if selected_for(f"{tag}-pre"):
+                        train(cfg, runtime, "preconditioner", prec, (vae_path,))
+                    pre_complete = checked_checkpoint(f"{tag}_preconditioner", prec, (vae_path,)) is not None
+                    if not pre_complete and (do_flow or selected is None):
+                        require_checkpoint(f"{tag}_preconditioner", prec, (vae_path,))
+                if do_flow:
+                    train(cfg, runtime, "flow", flow, deps)
+                flow_complete = pre_complete and checked_checkpoint(f"{tag}_flow", flow, deps) is not None
+                if not flow_complete and selected is None:
+                    require_checkpoint(f"{tag}_flow", flow, deps)
+                training_complete = training_complete and flow_complete
+                record["training_complete"] = flow_complete
                 write_json(manifest_path, manifest)
+        manifest["training_complete"] = training_complete
+        write_json(manifest_path, manifest)
+
+        if use_sampling or use_scoring:
+            for tag in a.variants:
+                cfg = configs[tag]
+                flow, prec = checkpoint_plan(tag)
+                deps = (vae_path, prec, flow) if prec else (vae_path, flow)
                 vdir = out / tag
-                if kind != "none":
-                    pc = "best.pt" if kind == "flow_matching" else "last.pt"
-                    path = vdir / "preconditioner" / pc
-                    train(cfg, runtime, "preconditioner", path, (vae_path,))
-                    inputs = (vae_path, path)
-                else:
-                    inputs = (vae_path,)
-                train(cfg, runtime, "flow", vdir / "flow" / "last.pt", inputs)
-                budgets = ("common", "matched-nfe", "native") if a.budget == "all" and not smoke else (a.budget if a.budget != "all" else "common",)
-                for budget in budgets:
-                    solver, steps, inverse = point(tag, cfg, budget)
-                    point_dir = vdir / ("samples" if budget == budgets[0] else f"samples_{budget}")
-                    with stage(f"{tag}_{budget}_sampling", runtime) as run:
-                        if run:
-                            timing = sample(cfg, runtime, vae_path, samples, batch, point_dir,
-                                            solver, steps, inverse, a.sample_seed,
-                                            warmups=1 if smoke else 2, repeats=2 if smoke else 5)
-                    if calibration:
-                        manifest["variants"][tag]["points"][budget] = {
-                            "timing": str((point_dir / "timing.json").relative_to(out)),
-                            "total_nfe": timing["total_nfe"],
-                            "evidence_use": "engineering_only",
-                        }
+                with Runtime(cfg, distributed=False) as runtime:
+                    for budget in budgets:
+                        solver, steps, inverse = point_settings(tag, cfg, budget, profile, profiles["inference"])
+                        gpu = manifest["environment"]["gpu"] or "cpu"
+                        platform_key = hashlib.sha256(f"{a.provider}|{str(runtime.device)}|{gpu}".encode()).hexdigest()[:8]
+                        spec = f"{budget}-n{samples}-b{batch}-s{a.sample_seed}-{platform_key}"
+                        point_dir = (vdir / "samples") if (smoke or calibration) else (vdir / "points" / spec)
+                        name = f"{tag}_{spec}_sampling"
+                        timing_path = point_dir / "timing.json"
+                        artifacts = tuple(point_dir / f for f in ("images.npy", "labels.npy", "grid.png"))
+                        if use_sampling:
+                            with stage(name, runtime, timing_path, deps, artifacts, can_reuse=True) as run:
+                                if run:
+                                    sample(cfg, runtime, vae_path, samples, batch, point_dir,
+                                           solver, steps, inverse, a.sample_seed,
+                                           warmups=1 if smoke else 2, repeats=2 if smoke else 5)
+                        if not verified_stage(out, manifest["runs"], name, timing_path, deps, artifacts):
+                            raise RuntimeError(f"Cannot score unverified or partial sampling: {tag}/{spec}")
+                        timing = json.loads(timing_path.read_text())
+                        record = manifest["variants"][tag]
+                        row = {"timing": str(timing_path.relative_to(out)),
+                               "grid": str(artifacts[2].relative_to(out)), "total_nfe": timing["total_nfe"],
+                               "sampling_spec": spec, "timing_provider": a.provider}
+                        if use_scoring and not calibration:
+                            score_spec = f"g{eval_count}-r{ref_count}"
+                            metrics = point_dir / ("metrics.json" if smoke else f"metrics-{score_spec}.json")
+                            tmp_metrics = metrics.with_name(metrics.stem + ".tmp.json")
+                            with stage(f"{tag}_{spec}_{score_spec}_evaluation", runtime, metrics,
+                                       artifacts[:2], can_reuse=True) as run:
+                                if run:
+                                    score(point_dir, tmp_metrics, runtime)
+                                    tmp_metrics.replace(metrics)
+                            row["metrics"] = str(metrics.relative_to(out))
+                            record["point_versions"][f"{spec}-{score_spec}"] = row
+                        elif calibration:
+                            row["evidence_use"] = "engineering_only"
+                        record["points"][budget] = row
                         write_json(manifest_path, manifest)
-                        continue
-                    metrics = point_dir / "metrics.json"
-                    with stage(f"{tag}_{budget}_evaluation", runtime, metrics, (point_dir / "images.npy", point_dir / "labels.npy")) as run:
-                        if run:
-                            command = [
-                                sys.executable, "-u", str(ROOT / "scripts/evaluate.py"),
-                                "--images", str(point_dir / "images.npy"),
-                                "--labels", str(point_dir / "labels.npy"),
-                                "--data-dir", str(data_dir), "--output", str(metrics),
-                                "--device", str(runtime.device), "--samples", str(eval_count),
-                                "--reference-samples", str(ref_count),
-                                "--seed", str(a.sample_seed),
-                            ] + (["--smoke"] if smoke else [])
-                            child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-                            assert child.stdout is not None
-                            for line in child.stdout:
-                                print(line, end="", flush=True)
-                            if child.wait():
-                                raise RuntimeError(f"Metric script exit code {child.returncode}")
-                    manifest["variants"][tag]["points"][budget] = {
-                        "timing": str((point_dir / "timing.json").relative_to(out)),
-                        "metrics": str(metrics.relative_to(out)),
-                        "grid": str((point_dir / "grid.png").relative_to(out)),
-                        "total_nfe": timing["total_nfe"],
-                    }
-                    write_json(manifest_path, manifest)
-        manifest["status"] = "complete"
+        manifest["status"] = (("trained" if training_complete else "training_partial") if a.phase == "train"
+                              else "sampled" if a.phase == "sample" else "complete")
+        manifest["phase_history"][-1]["status"] = manifest["status"]
     except BaseException:
         manifest["status"] = "failed"
+        manifest["phase_history"][-1]["status"] = "failed"
         raise
     finally:
         write_json(manifest_path, manifest)
