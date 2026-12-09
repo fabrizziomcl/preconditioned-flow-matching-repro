@@ -30,3 +30,7 @@ This checklist is not permission to publish or submit. Official cutoff: **2026-1
 ## Re-stage later
 
 See [reviewed evidence ingestion](REVIEWED-LOG-INGESTION.md). No trace or raw log files are checked in. Approved redacted Modal logs are staged separately from numerical results.
+
+## Frozen candidate scope
+
+[Exact runner and CLI settings](submission/reproduction/docs/CANDIDATE.md) mirror candidate f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5 and its approved scope. Candidate results and logs are not staged. All 17 CPU diagnostic logs passed a second review and are staged separately. No agent transcript, paid-launch control, or live Hub URL is staged.

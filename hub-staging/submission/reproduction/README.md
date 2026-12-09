@@ -1,27 +1,17 @@
-# Preconditioned Flow Matching: MNIST Table 1 reproduction
+# Preconditioned Flow Matching: bounded independent comparison
 
-Private working package for the NeurIPS 2026 ML Intern Reproductions challenge. The published result is a reference, not our result. The reduced CPU plumbing check is not the authorized Colab Pro pilot or full reproduction.
+Review snapshot for arXiv:2603.02337v5, Table 1, latent MNIST. The science runner, configuration and environment are mirrored from candidate revision f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5, with author source pinned to 3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6. Neither the Gradio nor Static Space offers a launch action or credentials. The account-bound paid compute launcher is not shipped. The local CLI calls no remote job service; setup downloads published dependencies and pinned author code.
 
-## Experiment
+## Start safely
 
-A class-conditional, latent MNIST generator is trained directly or after a learned invertible transform. Each variant shares the 64-dimensional VAE. The active parameter counts used by the three core configurations are 3,372,427 (reconstructed unpreconditioned control), 3,374,401 (NF total), and 3,372,390 (FM total). The paper reports each rounded to 3.37M. The released default unpreconditioned recipe is smaller; the exact author architecture of the enlarged control is not specified.
+From this directory, check the entry point with `python scripts/run_experiment.py --help`. With Git, Python 3.12, a private local virtual environment and CPU resources, verify plumbing:
 
-The challenge card's pinned revision, `12b8d7722c01a709447cbc11d893e218b1f31793`, contains only website assets. Runnable author source is pinned to `3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6`. The [protocol](docs/PROTOCOL.md) documents the significance of the pin, recipe deviations, decision rules and separation of reference from experimental values.
+~~~bash
+PFM_CPU_WHEELS=1 bash env/setup.sh && python scripts/run_experiment.py --profile smoke --device cpu --provider local --output runs/new-cpu-smoke
+~~~
 
-## Quick start
+This is a diagnostic, not the candidate comparison. See the [frozen settings and exact CLI](docs/CANDIDATE.md), [machine-readable plan](candidate-plan.json), [scientific protocol](docs/PROTOCOL.md), [release scope](docs/SUBMISSION.md), and [reviewed logs](engineering/README.md). The explicit overrides are essential; the generic candidate defaults in `configs/profiles.yaml` are smaller.
 
-Use Python 3.12 and Git. A fresh local virtual environment is recommended. For an NVIDIA runtime, ensure a supported driver, then run:
+## Staged evidence
 
-```bash
-bash env/setup.sh && python scripts/run_experiment.py --profile smoke --device auto --provider local --output runs/local-smoke
-```
-
-For an explicit CPU-only local test, prefix the setup command with `PFM_CPU_WHEELS=1` and pass `--device cpu`. Each smoke variant trains at a much smaller scale and generates 20 samples by default. This is a wiring check. The Colab notebook can be generated with the included builder. The staged diagnostic runs used CPU and Modal L4. The full profile consumes far more resources; never start it on paid infrastructure without an approved budget and stop condition. See the [submission checklist](docs/SUBMISSION.md) and [explainer staging](spaces/explainer/).
-
-Each run directory contains the resolved configs, per-stage logs, dependency list, manifest, decoded samples, metric JSON, and timing files. Keep any checkpoints private until separately reviewed. Independent metrics aren't presumed identical to the authors' undisclosed definitions. The full run stores original decoded outputs and records any metric subsampling explicitly.
-
-## Present evidence
-
-- The local reduced CPU run exercised training, sampling/inversion, VAE decoding, and the dependency-light independent metric path for the three core variants.
-- Colab GPU runtime and its budget have not yet been verified. This snapshot predates any scientific assessment. See the companion results file for the separately labeled Modal diagnostic.
-- No numerical reproduction verdict has been reached. Small-sample metrics and CPU smoke latencies are not Table 1 evidence or reliable GPU estimates.
+Paper reference values, CPU diagnostic, Modal L4 diagnostic and timing-only R3 calibration remain separate. No bounded comparison result or research-scale verdict is claimed. Preliminary verdict: inconclusive.

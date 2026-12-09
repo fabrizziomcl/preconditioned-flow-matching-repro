@@ -18,7 +18,8 @@ def plot_readiness(item):
     checklist = {
         "Runnable experiment bundle present": (ROOT / "reproduction" / "README.md").is_file(),
         "Result summary recorded": bool(item.get("results_summary")),
-        "All currently referenced run logs staged": item.get("all_referenced_logs_present") is True,
+        "All recorded diagnostic/calibration logs staged": item.get("all_referenced_logs_present") is True,
+        "Bounded candidate results staged": item.get("candidate_results_present") is True,
         "Evidence-backed verdict": item.get("verdict") in {"verified", "falsified", "inconclusive"}
         and bool(item.get("verdict_evidence")),
         "Sanitized Hub trace linked": bool(item.get("agent_trace_url")),
@@ -37,6 +38,7 @@ def build():
 [Table 1, arXiv:2603.02337v5]({PAPER_URL}) · Class-conditional latent MNIST
 
 **Evidence status:** {item.get('stage', 'draft')} · **Verdict:** {item.get('verdict') or 'not yet assessed'}""")
+        gr.Markdown("See reproduction/docs/CANDIDATE.md for frozen comparison and CLI steps. This Space is read-only; it has no paid-compute launch action.")
         gr.Dataframe(value=plot_readiness(item), headers=["Evidence item", "Status"], interactive=False)
         if item.get("results_summary"):
             gr.Markdown(item["results_summary"])

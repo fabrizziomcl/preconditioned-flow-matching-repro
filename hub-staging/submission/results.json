@@ -42,7 +42,7 @@
       "status": "complete",
       "scientific_evidence": false,
       "evidence_class": "diagnostic-only",
-      "archived_log_count": 0,
+      "archived_log_count": 17,
       "missing_referenced_artifacts": [],
       "variants": {
         "matched": {
@@ -136,7 +136,7 @@
           }
         }
       },
-      "log_policy": "Logs excluded here. Manifest log paths are provenance references only."
+      "log_policy": "All 17 manifest-referenced local CPU stage-attempt logs were second-pass reviewed and included."
     },
     {
       "id": "modal-l4-smoke",
@@ -320,5 +320,66 @@
   "engineering_failure_reports": {
     "r1": "CRLF startup failure; wrapper only; no stages existed.",
     "r2": "Remote hydration/import failure; provider log only; no wrapper or stages existed."
+  },
+  "candidate_plan": {
+    "status": "planned; candidate results not staged",
+    "evidence_class": "bounded independent comparison, not exact Table 1 reproduction",
+    "candidate_source_revision": "f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5",
+    "upstream_revision": "3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6",
+    "training_seeds": [
+      0,
+      1
+    ],
+    "sample_seed": 42,
+    "batch_size": 128,
+    "variants": {
+      "matched": 3372427,
+      "nf": 3374401,
+      "fm": 3372390
+    },
+    "training_caps": {
+      "vae_epochs": 100,
+      "main_field_epochs_per_variant": 250,
+      "nf_preconditioner_optimizer_updates": 15000,
+      "fm_preconditioner_epochs": 250
+    },
+    "primary": {
+      "budget": "g7-anchor",
+      "phase": "evaluate",
+      "generated_per_variant": 3000,
+      "independent_generated_per_variant": 3000,
+      "independent_reference_per_variant": 3000,
+      "main_steps": 15,
+      "fm_inverse_steps": 15
+    },
+    "timing_only": {
+      "budget": "sweep",
+      "phase": "sample",
+      "generated_per_variant_per_point": 130,
+      "total_ode_nfe": [
+        60,
+        120,
+        240
+      ],
+      "metric_scoring": false
+    },
+    "production_caps": {
+      "one_accelerator_type": "NVIDIA L4",
+      "containers_concurrent": 1,
+      "provider_hard_timeout_seconds_per_seed": 57600,
+      "shutdown_reserve_seconds": 120,
+      "attempts_per_stage": 1,
+      "stage_minutes": {
+        "vae": 270,
+        "matched": 120,
+        "nf-pre": 270,
+        "nf-flow": 120,
+        "fm-pre": 105,
+        "fm-flow": 45,
+        "anchor-metrics": 20,
+        "equal-nfe-timing": 10
+      }
+    },
+    "ui_launches_compute": false
   }
 }

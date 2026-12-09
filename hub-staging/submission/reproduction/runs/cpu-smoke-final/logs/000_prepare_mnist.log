@@ -1,0 +1,3 @@
+START prepare_mnist: cpu
+MNIST data prepared (40 training, 20 test images)
+END prepare_mnist: complete (0.152s)

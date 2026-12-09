@@ -1,0 +1,3 @@
+START nf_flow: cpu
+epochs 1  loss=2.45505
+END nf_flow: complete (0.328s)

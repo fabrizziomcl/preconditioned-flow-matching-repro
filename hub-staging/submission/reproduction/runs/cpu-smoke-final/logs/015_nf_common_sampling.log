@@ -1,0 +1,2 @@
+START nf_common_sampling: cpu
+END nf_common_sampling: complete (0.360s)

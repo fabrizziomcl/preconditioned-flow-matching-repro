@@ -1,0 +1,3 @@
+START matched_flow: cpu
+epochs 1  loss=1.38145
+END matched_flow: complete (0.694s)

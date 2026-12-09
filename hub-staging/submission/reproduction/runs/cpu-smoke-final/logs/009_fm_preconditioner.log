@@ -1,0 +1,3 @@
+START fm_preconditioner: cpu
+epochs 1  loss=1.38579
+END fm_preconditioner: complete (0.189s)

@@ -31,3 +31,7 @@ Copy only approved files into the staging tree before publication. Do not copy p
 ## Personal note
 
 <!-- Written by the participant before publication. -->
+
+## Candidate setup
+
+See the [explicit frozen caps and CLI](reproduction/docs/CANDIDATE.md). The science runner is pinned to f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5. A separately authorized runtime is required for data collection; this app does not launch anything. No candidate result is staged.
