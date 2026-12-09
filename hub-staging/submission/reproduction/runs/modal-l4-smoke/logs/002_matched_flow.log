@@ -1,0 +1,3 @@
+START matched_flow: cuda:0
+epochs 1  loss=1.35314
+END matched_flow: complete (0.978s)

@@ -9,7 +9,8 @@
   "explainer_url": null,
   "compute_provider": "local, modal",
   "ran_on_modal": true,
-  "results_summary": "See `results.json` for published values and separately labeled diagnostic runs. The Modal flag describes recorded runs, not a full Modal reproduction.",
+  "results_summary": "See `results.json` and `reproduction/engineering/README.md`. Modal smoke and R3 engineering calibration are not scientific claim results; R1 and R2 ended before experiment stages.",
   "all_referenced_logs_present": false,
-  "agent_trace_status": "Not present in this branch. No dataset URL."
+  "agent_trace_status": "Not present in this branch. No dataset URL.",
+  "reviewed_modal_logs_complete": true
 }

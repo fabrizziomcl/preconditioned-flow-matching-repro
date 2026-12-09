@@ -1,0 +1,10 @@
+{
+  "provider": "modal",
+  "gpu_requested": "L4",
+  "seed": 0,
+  "sampling_budget": "common",
+  "status": "failed",
+  "profile": "calibration",
+  "error_type": "CalledProcessError",
+  "elapsed_seconds_in_wrapper": 0.023042184000000132
+}

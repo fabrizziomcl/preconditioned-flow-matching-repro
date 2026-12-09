@@ -1,0 +1,2 @@
+env/setup.sh: line 2: set: pipefail
+: invalid option name

@@ -1,0 +1,5 @@
+START fm_flow: cuda:0
+Encoding MNIST latents with the learned flow
+steps 1  loss=13.3679
+steps 5  loss=13.0678
+END fm_flow: complete (7.807s)

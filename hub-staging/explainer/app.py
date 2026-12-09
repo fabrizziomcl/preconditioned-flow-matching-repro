@@ -59,7 +59,10 @@ def show_run(run, variant, metric, budget="common", root=ROOT):
     label = f"Profile: `{stage}` · Run status: `{status}`"
     if stage.lower() != "full" or status.lower() not in {"complete", "completed", "success", "succeeded"}:
         label += "\n\n**Diagnostic or incomplete run. Do not use it to assess the claim.**"
-    label += "\n\nDecoded-image metrics are reproduced measurements, not the paper's Table 1 protocol."
+    if stage.lower() == "calibration":
+        label += "\n\nEngineering calibration only: observed timing and function evaluations, no quality scores."
+    else:
+        label += "\n\nDecoded-image metrics are measured diagnostics, separate from the paper's Table 1 protocol."
     summary, timing, points = [], [], []
     grids, conditions = {}, set()
     variants = man.get("variants", {})

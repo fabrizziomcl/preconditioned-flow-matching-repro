@@ -1,0 +1,3 @@
+START nf_common_evaluation: cuda:0
+{"fid": 30.139984749611408, "mmd_squared": 0.20957403100639738, "precision": 1.0, "recall": 0.0}
+END nf_common_evaluation: complete (5.583s)

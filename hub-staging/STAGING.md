@@ -21,7 +21,7 @@ This checklist is not permission to publish or submit. Official cutoff: **2026-1
 - [x] Build the public-release file tree locally without publishing.
 - [x] Cite exact source revision; include the single-command runner, configs, dependencies, and scope notices.
 - [x] Stage actual CPU diagnostic sample grids (logs excluded here); stage the available Modal L4 diagnostic manifests, measurements, and benchmark settings separately.
-- [ ] Get complete, scrubbed Modal outputs, including every referenced successful or failed log and any sample grids needed for the live demo. The available modal diagnostic archive does not contain them.
+- [x] Recovered and redacted all recorded Modal smoke/R3 stage logs, R1 wrapper, and R2 provider lifecycle. R1 and R2 had no experiment stage logs. Modal decoded grids and research-scale scores are not staged.
 - [ ] Recheck all private working files and the staged tree for secrets, credentials, private names, links, and material unrelated to the reproduction. Tool redaction is not a substitute for manual review.
 - [ ] Review the separately held partial STS file or obtain a native export. Confirm eligibility, obtain publication approval, and link the live Hub dataset.
 - [ ] Confirm signed-in submission-form access, both live Space links, trace rendering, and category before submission.
@@ -29,4 +29,4 @@ This checklist is not permission to publish or submit. Official cutoff: **2026-1
 
 ## Re-stage later
 
-See [reviewed evidence ingestion](REVIEWED-LOG-INGESTION.md). No trace or log files are checked in.
+See [reviewed evidence ingestion](REVIEWED-LOG-INGESTION.md). No trace or raw log files are checked in. Approved redacted Modal logs are staged separately from numerical results.

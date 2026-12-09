@@ -1,0 +1,4 @@
+START nf_preconditioner: cuda:0
+steps 1  loss=375.489
+steps 5  loss=283.502
+END nf_preconditioner: complete (7.748s)

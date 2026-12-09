@@ -145,22 +145,8 @@
       "status": "complete",
       "scientific_evidence": false,
       "evidence_class": "diagnostic-only",
-      "archived_log_count": 0,
-      "missing_referenced_artifacts": [
-        "logs/000_prepare_mnist.log",
-        "logs/001_shared_vae.log",
-        "logs/002_matched_flow.log",
-        "logs/003_matched_common_sampling.log",
-        "logs/004_matched_common_evaluation.log",
-        "logs/005_nf_preconditioner.log",
-        "logs/006_nf_flow.log",
-        "logs/007_nf_common_sampling.log",
-        "logs/008_nf_common_evaluation.log",
-        "logs/009_fm_preconditioner.log",
-        "logs/010_fm_flow.log",
-        "logs/011_fm_common_sampling.log",
-        "logs/012_fm_common_evaluation.log"
-      ],
+      "archived_log_count": 14,
+      "missing_referenced_artifacts": [],
       "variants": {
         "matched": {
           "parameters": 3372427,
@@ -253,7 +239,86 @@
           }
         }
       },
-      "log_policy": "Logs excluded here. Manifest log paths are provenance references only."
+      "log_policy": "All 13 referenced stages and the wrapper are staged as reviewed/redacted logs."
+    },
+    {
+      "id": "modal-r3-calibration",
+      "provider": "modal",
+      "profile": "calibration",
+      "status": "complete",
+      "scientific_evidence": false,
+      "evidence_class": "engineering-only",
+      "archived_log_count": 11,
+      "missing_referenced_artifacts": [],
+      "notes": "Timing only, capped training. No scientific scores, generated grids or weights supplied.",
+      "sample_counts": {
+        "generated": 130,
+        "independent_generated": 0,
+        "independent_reference": 0
+      },
+      "variants": {
+        "matched": {
+          "parameters": 3372427,
+          "points": {
+            "common": {
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "num_samples": 130,
+                "batch_size": 128,
+                "main_nfe": 48,
+                "inverse_nfe": 0,
+                "main_ms": 167.49492200000304,
+                "inverse_ms": 0,
+                "decode_ms": 29.83722599999794,
+                "end_to_end_ms": 196.38918200000433,
+                "samples_per_second": 651.7670611815939
+              }
+            }
+          }
+        },
+        "nf": {
+          "parameters": 3374401,
+          "points": {
+            "common": {
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "num_samples": 130,
+                "batch_size": 128,
+                "main_nfe": 48,
+                "inverse_nfe": 0,
+                "main_ms": 97.67117399999847,
+                "inverse_ms": 4.589172000009967,
+                "decode_ms": 27.4629709999914,
+                "end_to_end_ms": 120.78666900001167,
+                "samples_per_second": 1059.71959538008
+              }
+            }
+          }
+        },
+        "fm": {
+          "parameters": 3372390,
+          "points": {
+            "common": {
+              "timing": {
+                "gpu": "NVIDIA L4",
+                "num_samples": 130,
+                "batch_size": 128,
+                "main_nfe": 48,
+                "inverse_nfe": 48,
+                "main_ms": 94.79040300001884,
+                "inverse_ms": 85.36023400000659,
+                "decode_ms": 26.987409000014395,
+                "end_to_end_ms": 200.1575799999955,
+                "samples_per_second": 639.4961409905279
+              }
+            }
+          }
+        }
+      }
     }
-  ]
+  ],
+  "engineering_failure_reports": {
+    "r1": "CRLF startup failure; wrapper only; no stages existed.",
+    "r2": "Remote hydration/import failure; provider log only; no wrapper or stages existed."
+  }
 }

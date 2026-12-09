@@ -1,0 +1,4 @@
+START matched_flow: cuda:0
+steps 1  loss=13.5459
+steps 5  loss=13.3262
+END matched_flow: complete (10.320s)

@@ -1,0 +1,4 @@
+START fm_preconditioner: cuda:0
+steps 1  loss=13.5027
+steps 5  loss=13.365
+END fm_preconditioner: complete (10.495s)

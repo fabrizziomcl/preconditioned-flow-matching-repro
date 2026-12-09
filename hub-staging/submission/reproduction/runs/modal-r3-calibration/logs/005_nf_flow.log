@@ -1,0 +1,4 @@
+START nf_flow: cuda:0
+steps 1  loss=8.45046
+steps 5  loss=8.39317
+END nf_flow: complete (8.487s)

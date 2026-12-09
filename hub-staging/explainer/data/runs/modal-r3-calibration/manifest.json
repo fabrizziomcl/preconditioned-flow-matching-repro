@@ -1,0 +1,426 @@
+{
+  "status": "complete",
+  "profile": "calibration",
+  "upstream": "3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6",
+  "provider": "modal",
+  "signature": {
+    "profile": "calibration",
+    "device": "cuda",
+    "provider": "modal",
+    "seed": 0,
+    "sample_seed": 42,
+    "num_samples": null,
+    "batch_size": null,
+    "eval_samples": null,
+    "reference_samples": null,
+    "variants": [
+      "matched",
+      "nf",
+      "fm"
+    ],
+    "budget": "common",
+    "threads": 4
+  },
+  "runs": [
+    {
+      "stage": "prepare_mnist",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/000_prepare_mnist.log",
+      "cuda_peak_allocated_bytes": 0,
+      "cuda_peak_reserved_bytes": 0,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 0.6858250310000003,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "shared_vae",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/001_shared_vae.log",
+      "capped_nontraining_loads": [
+        {
+          "batch_size": 256,
+          "available_batches": 40,
+          "cap": 1
+        }
+      ],
+      "training": {
+        "original_batch_size": 256,
+        "actual_batch_sizes": [
+          256,
+          256,
+          256,
+          256,
+          256
+        ],
+        "planned_optimizer_steps": 5,
+        "completed_optimizer_steps": 5,
+        "step_seconds_model_and_optimizer": [
+          8.615691968999997,
+          0.3543607900000012,
+          0.3570343960000031,
+          0.3672437080000037,
+          0.36320577000000753
+        ],
+        "pinned_full_optimizer_steps": 234000,
+        "pinned_full_batches_per_pass": 234,
+        "timing_caveat": "Includes synchronized forward/loss/backward/optimizer. Excludes data loading, post-step EMA, validation, and checkpoint I/O.",
+        "steady_model_and_optimizer_seconds_per_step": 0.3601200830000053,
+        "projected_model_and_optimizer_seconds": 84268.09942200124
+      },
+      "validation_calibration": {
+        "measured_seconds": 0.5506154999999922,
+        "measured_batches": 1,
+        "pinned_full_batches_per_validation": 40,
+        "projected_full_validation_seconds": 22024.619999999686
+      },
+      "sha256": "af4ffb284719438a5e5d79ac5999d01386f6bba748fe9230669fb7cf77d0c62c",
+      "artifact": "shared/vae/best.pt",
+      "cuda_peak_allocated_bytes": 5133422592,
+      "cuda_peak_reserved_bytes": 5618270208,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 27.145698888,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "matched_flow",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "af4ffb284719438a5e5d79ac5999d01386f6bba748fe9230669fb7cf77d0c62c"
+      },
+      "log": "logs/002_matched_flow.log",
+      "training": {
+        "original_batch_size": 4096,
+        "actual_batch_sizes": [
+          4096,
+          4096,
+          4096,
+          4096,
+          4096
+        ],
+        "planned_optimizer_steps": 5,
+        "completed_optimizer_steps": 5,
+        "step_seconds_model_and_optimizer": [
+          1.4923090889999884,
+          1.2315268149999952,
+          1.2307416740000008,
+          1.2290837909999937,
+          1.2373261829999933
+        ],
+        "pinned_full_optimizer_steps": 17000,
+        "pinned_full_batches_per_pass": 17,
+        "timing_caveat": "Includes synchronized forward/loss/backward/optimizer. Excludes data loading, post-step EMA, validation, and checkpoint I/O.",
+        "steady_model_and_optimizer_seconds_per_step": 1.231134244499998,
+        "projected_model_and_optimizer_seconds": 20929.282156499965
+      },
+      "sha256": "08da99d6b808e51b5973a91f90bab172b95110702e40687c4ede4b80abb00bca",
+      "artifact": "matched/flow/last.pt",
+      "cuda_peak_allocated_bytes": 8049797632,
+      "cuda_peak_reserved_bytes": 18190696448,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 10.320108746000002,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 3.6403298950195313
+      }
+    },
+    {
+      "stage": "matched_common_sampling",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/003_matched_common_sampling.log",
+      "cuda_peak_allocated_bytes": 1019674112,
+      "cuda_peak_reserved_bytes": 18190696448,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 4.592068978,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "nf_preconditioner",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "af4ffb284719438a5e5d79ac5999d01386f6bba748fe9230669fb7cf77d0c62c"
+      },
+      "log": "logs/004_nf_preconditioner.log",
+      "training": {
+        "original_batch_size": 4096,
+        "actual_batch_sizes": [
+          4096,
+          4096,
+          4096,
+          4096,
+          4096
+        ],
+        "planned_optimizer_steps": 5,
+        "completed_optimizer_steps": 5,
+        "step_seconds_model_and_optimizer": [
+          1.1815960250000046,
+          0.7237530040000024,
+          0.7345796960000115,
+          0.7348226589999882,
+          0.7293179400000014
+        ],
+        "pinned_full_optimizer_steps": 75000,
+        "pinned_full_batches_per_pass": 17,
+        "timing_caveat": "Includes synchronized forward/loss/backward/optimizer. Excludes data loading, post-step EMA, validation, and checkpoint I/O.",
+        "steady_model_and_optimizer_seconds_per_step": 0.7319488180000064,
+        "projected_model_and_optimizer_seconds": 54896.16135000048
+      },
+      "sha256": "a876ce7401ec119d066225619d013b37f2dd8c2f0de9543b344b10012aa4a22b",
+      "artifact": "nf/preconditioner/last.pt",
+      "cuda_peak_allocated_bytes": 6496333824,
+      "cuda_peak_reserved_bytes": 18215862272,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 7.747689280999992,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 3.6079066162109377,
+        "nf_forward_transform": 0.03851263928413391
+      }
+    },
+    {
+      "stage": "nf_flow",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "af4ffb284719438a5e5d79ac5999d01386f6bba748fe9230669fb7cf77d0c62c",
+        "nf/preconditioner/last.pt": "a876ce7401ec119d066225619d013b37f2dd8c2f0de9543b344b10012aa4a22b"
+      },
+      "log": "logs/005_nf_flow.log",
+      "training": {
+        "original_batch_size": 4096,
+        "actual_batch_sizes": [
+          4096,
+          4096,
+          4096,
+          4096,
+          4096
+        ],
+        "planned_optimizer_steps": 5,
+        "completed_optimizer_steps": 5,
+        "step_seconds_model_and_optimizer": [
+          0.9528123080000057,
+          0.9554039089999975,
+          0.9560742689999984,
+          0.9563600460000004,
+          0.9577814619999998
+        ],
+        "pinned_full_optimizer_steps": 17000,
+        "pinned_full_batches_per_pass": 17,
+        "timing_caveat": "Includes synchronized forward/loss/backward/optimizer. Excludes data loading, post-step EMA, validation, and checkpoint I/O.",
+        "steady_model_and_optimizer_seconds_per_step": 0.9562171574999994,
+        "projected_model_and_optimizer_seconds": 16255.69167749999
+      },
+      "sha256": "cd6ee6c7b010368b35c7ca146247428a9411614c02744a43e50a3d5c432b2813",
+      "artifact": "nf/flow/last.pt",
+      "cuda_peak_allocated_bytes": 6527412736,
+      "cuda_peak_reserved_bytes": 18215862272,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 8.487116955000005,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 3.611944580078125,
+        "nf_forward_transform": 0.01128550386428833
+      }
+    },
+    {
+      "stage": "nf_common_sampling",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/006_nf_common_sampling.log",
+      "cuda_peak_allocated_bytes": 1056238080,
+      "cuda_peak_reserved_bytes": 18215862272,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 3.724669332000005,
+      "component_seconds_nonadditive": {}
+    },
+    {
+      "stage": "fm_preconditioner",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "af4ffb284719438a5e5d79ac5999d01386f6bba748fe9230669fb7cf77d0c62c"
+      },
+      "log": "logs/007_fm_preconditioner.log",
+      "training": {
+        "original_batch_size": 1024,
+        "actual_batch_sizes": [
+          1024,
+          1024,
+          1024,
+          1024,
+          1024
+        ],
+        "planned_optimizer_steps": 5,
+        "completed_optimizer_steps": 5,
+        "step_seconds_model_and_optimizer": [
+          0.24762063900000442,
+          0.2285809029999939,
+          0.22733794199999124,
+          0.23535858999998993,
+          0.2327741760000066
+        ],
+        "pinned_full_optimizer_steps": 68000,
+        "pinned_full_batches_per_pass": 68,
+        "timing_caveat": "Includes synchronized forward/loss/backward/optimizer. Excludes data loading, post-step EMA, validation, and checkpoint I/O.",
+        "steady_model_and_optimizer_seconds_per_step": 0.23067753950000025,
+        "projected_model_and_optimizer_seconds": 15686.072686000018
+      },
+      "sha256": "c9486df19cd33805d1df7badf24f39c6e1b3c0cd759a48793f91a54e156c0ee4",
+      "artifact": "fm/preconditioner/best.pt",
+      "cuda_peak_allocated_bytes": 2183429632,
+      "cuda_peak_reserved_bytes": 18215862272,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 10.495494874000002,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 0.9008072357177734
+      }
+    },
+    {
+      "stage": "fm_flow",
+      "status": "complete",
+      "inputs_sha256": {
+        "shared/vae/best.pt": "af4ffb284719438a5e5d79ac5999d01386f6bba748fe9230669fb7cf77d0c62c",
+        "fm/preconditioner/best.pt": "c9486df19cd33805d1df7badf24f39c6e1b3c0cd759a48793f91a54e156c0ee4"
+      },
+      "log": "logs/008_fm_flow.log",
+      "capped_nontraining_loads": [
+        {
+          "batch_size": 1024,
+          "available_batches": 69,
+          "cap": 1
+        }
+      ],
+      "training": {
+        "original_batch_size": 1024,
+        "actual_batch_sizes": [
+          1024,
+          1024,
+          1024,
+          1024,
+          1024
+        ],
+        "planned_optimizer_steps": 5,
+        "completed_optimizer_steps": 5,
+        "step_seconds_model_and_optimizer": [
+          0.057643184999989217,
+          0.05262800299999526,
+          0.0535944129999848,
+          0.0534709040000223,
+          0.05308170899999709
+        ],
+        "pinned_full_optimizer_steps": 204000,
+        "pinned_full_batches_per_pass": 68,
+        "timing_caveat": "Includes synchronized forward/loss/backward/optimizer. Excludes data loading, post-step EMA, validation, and checkpoint I/O.",
+        "steady_model_and_optimizer_seconds_per_step": 0.053276306500009696,
+        "projected_model_and_optimizer_seconds": 10868.366526001977
+      },
+      "sha256": "da65a7c20937bec5e8efe2adc8d69d7e6ce8d17be2a9ff3e66abb2f2a7bedc4d",
+      "artifact": "fm/flow/last.pt",
+      "cuda_peak_allocated_bytes": 2162251776,
+      "cuda_peak_reserved_bytes": 18215862272,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 7.8073432829999945,
+      "component_seconds_nonadditive": {
+        "vae_latent_encoding": 0.185993408203125,
+        "fm_latent_cache_inclusive": 4.6002685546875
+      },
+      "fm_full_cache_projection": {
+        "measured_seconds": 4.6002685546875,
+        "measured_batches": 1,
+        "pinned_full_batches": 69,
+        "projected_seconds": 317.4185302734375,
+        "caveat": "Single batch (with cold start) times full batch count; independent of the optimizer time."
+      }
+    },
+    {
+      "stage": "fm_common_sampling",
+      "status": "complete",
+      "inputs_sha256": {},
+      "log": "logs/009_fm_common_sampling.log",
+      "cuda_peak_allocated_bytes": 1016814592,
+      "cuda_peak_reserved_bytes": 18215862272,
+      "cuda_total_device_bytes": 23712694272,
+      "wall_seconds": 4.285981912000011,
+      "component_seconds_nonadditive": {}
+    }
+  ],
+  "variants": {
+    "matched": {
+      "parameters": 3372427,
+      "parameters_by_stage": {
+        "flow": 3372427
+      },
+      "points": {
+        "common": {
+          "timing": "matched/samples/timing.json",
+          "total_nfe": 48,
+          "evidence_use": "engineering_only"
+        }
+      }
+    },
+    "nf": {
+      "parameters": 3374401,
+      "parameters_by_stage": {
+        "flow": 2315585,
+        "preconditioner": 1058816
+      },
+      "points": {
+        "common": {
+          "timing": "nf/samples/timing.json",
+          "total_nfe": 48,
+          "evidence_use": "engineering_only"
+        }
+      }
+    },
+    "fm": {
+      "parameters": 3372390,
+      "parameters_by_stage": {
+        "flow": 2315585,
+        "preconditioner": 1056805
+      },
+      "points": {
+        "common": {
+          "timing": "fm/samples/timing.json",
+          "total_nfe": 96,
+          "evidence_use": "engineering_only"
+        }
+      }
+    }
+  },
+  "evidence_use": "engineering_only",
+  "sources": {
+    "paper": "https://arxiv.org/abs/2603.02337v5",
+    "card": "https://neurips-2026-mlintern-repro-papers.static.hf.space/data/p/2603.02337.json",
+    "card_commit": "12b8d7722c01a709447cbc11d893e218b1f31793",
+    "code_commit": "3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6",
+    "deviation": "Card revision predates the released MNIST training code."
+  },
+  "sample_counts": {
+    "generated": 130,
+    "independent_generated": 0,
+    "independent_reference": 0
+  },
+  "environment": {
+    "python": "3.12.10",
+    "platform": "Linux-4.19.0-gvisor-x86_64-with-glibc2.36",
+    "torch": "2.8.0+cu128",
+    "torch_cuda": "12.8",
+    "gpu": "NVIDIA L4",
+    "torch_num_threads": 4
+  },
+  "warnings": [
+    "Exact matched enlarged architecture not released. Reconstructed with base width 311, final hidden width 84; not dormant padding.",
+    "Training retains pinned upstream hyperparameters, including FM recipe epoch-count differences from v5 Appendix I.",
+    "VAE fits train and selects on official test; upstream latent training uses train+test. Official test reference is not held out for these candidates.",
+    "Default common sampler harmonizes solver and main budget; native and matched-total-NFE points are separately labeled.",
+    "NF inverse's coupling-network evaluations are not ODE NFE; its latency remains in total.",
+    "Independent scores are not authentication of unknown Table 1 metric definitions.",
+    "Profile full runs one seed and pinned upstream training in one process, not the authors\u2019 unspecified per-run DDP setup.",
+    "NON-EVIDENCE: calibration uses real architectures and pinned training batch sizes but capped optimizer updates, capped validation and one FM cache batch. No independent quality scores are computed.",
+    "FM generator calibration repeats the single encoded batch. Never resume from these checkpoints or report extrapolated quality. Model+optimizer projections exclude startup, data I/O, EMA, validation, evaluation and checkpoint costs.",
+    "Inference calibration caps both ODE solves to 12 RK4 steps; timings are for that budget only."
+  ],
+  "mnist_files": {
+    "t10k-images-idx3-ubyte": "0fa7898d509279e482958e8ce81c8e77db3f2f8254e26661ceb7762c4d494ce7",
+    "t10k-labels-idx1-ubyte": "ff7bcfd416de33731a308c3f266cc351222c34898ecbeaf847f06e48f7ec33f2",
+    "train-images-idx3-ubyte": "ba891046e6505d7aadcbbe25680a0738ad16aec93bde7f9b65e87a2fc25776db",
+    "train-labels-idx1-ubyte": "65a50cbbf4e906d70832878ad85ccda5333a97f0f4c3dd2ef09a8a9eef7101c5"
+  }
+}

@@ -1,0 +1,397 @@
+2026-12-08 22:33:52-05:00 Traceback (most recent call last):
+2026-12-08 22:33:52-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:33:52-05:00     yield
+2026-12-08 22:33:52-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:33:52-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:33:52-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:52-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:33:52-05:00     service = import_single_function_service(
+2026-12-08 22:33:52-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:52-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:33:52-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:33:52-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:52-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:33:52-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:33:52-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:52-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:33:52-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:33:52-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:33:52-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:33:52-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:33:52-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:33:52-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:33:52-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:33:52-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:52-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:33:52-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:33:52-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:52-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:33:52-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:33:52-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:52-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:33:52-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:33:52-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:33:55-05:00 Traceback (most recent call last):
+2026-12-08 22:33:55-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:33:55-05:00     yield
+2026-12-08 22:33:55-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:33:55-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:33:55-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:55-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:33:55-05:00     service = import_single_function_service(
+2026-12-08 22:33:55-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:55-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:33:55-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:33:55-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:55-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:33:55-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:33:55-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:55-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:33:55-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:33:55-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:33:55-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:33:55-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:33:55-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:33:55-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:33:55-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:33:55-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:55-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:33:55-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:33:55-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:55-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:33:55-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:33:55-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:55-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:33:55-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:33:55-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:33:58-05:00 Traceback (most recent call last):
+2026-12-08 22:33:58-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:33:58-05:00     yield
+2026-12-08 22:33:58-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:33:58-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:33:58-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:58-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:33:58-05:00     service = import_single_function_service(
+2026-12-08 22:33:58-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:58-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:33:58-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:33:58-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:58-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:33:58-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:33:58-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:58-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:33:58-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:33:58-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:33:58-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:33:58-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:33:58-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:33:58-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:33:58-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:33:58-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:58-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:33:58-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:33:58-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:58-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:33:58-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:33:58-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:33:58-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:33:58-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:33:58-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:34:00-05:00 Traceback (most recent call last):
+2026-12-08 22:34:00-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:34:00-05:00     yield
+2026-12-08 22:34:00-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:34:00-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:34:00-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:00-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:34:00-05:00     service = import_single_function_service(
+2026-12-08 22:34:00-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:00-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:34:00-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:34:00-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:00-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:34:00-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:34:00-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:00-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:34:00-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:34:00-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:34:00-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:34:00-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:34:00-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:34:00-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:34:00-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:34:00-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:00-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:34:00-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:34:00-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:00-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:34:00-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:34:00-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:00-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:34:00-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:34:00-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:34:03-05:00 Traceback (most recent call last):
+2026-12-08 22:34:03-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:34:03-05:00     yield
+2026-12-08 22:34:03-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:34:03-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:34:03-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:03-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:34:03-05:00     service = import_single_function_service(
+2026-12-08 22:34:03-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:03-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:34:03-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:34:03-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:03-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:34:03-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:34:03-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:03-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:34:03-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:34:03-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:34:03-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:34:03-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:34:03-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:34:03-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:34:03-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:34:03-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:03-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:34:03-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:34:03-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:03-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:34:03-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:34:03-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:03-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:34:03-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:34:03-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:34:06-05:00 Traceback (most recent call last):
+2026-12-08 22:34:06-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:34:06-05:00     yield
+2026-12-08 22:34:06-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:34:06-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:34:06-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:06-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:34:06-05:00     service = import_single_function_service(
+2026-12-08 22:34:06-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:06-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:34:06-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:34:06-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:06-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:34:06-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:34:06-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:06-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:34:06-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:34:06-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:34:06-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:34:06-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:34:06-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:34:06-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:34:06-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:34:06-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:06-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:34:06-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:34:06-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:06-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:34:06-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:34:06-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:06-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:34:06-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:34:06-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:34:08-05:00 Traceback (most recent call last):
+2026-12-08 22:34:08-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:34:08-05:00     yield
+2026-12-08 22:34:08-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:34:08-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:34:08-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:08-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:34:08-05:00     service = import_single_function_service(
+2026-12-08 22:34:08-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:08-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:34:08-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:34:08-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:08-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:34:08-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:34:08-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:08-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:34:08-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:34:08-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:34:08-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:34:08-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:34:08-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:34:08-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:34:08-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:34:08-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:08-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:34:08-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:34:08-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:08-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:34:08-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:34:08-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:08-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:34:09-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:34:09-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:34:12-05:00 Traceback (most recent call last):
+2026-12-08 22:34:12-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:34:12-05:00     yield
+2026-12-08 22:34:12-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:34:12-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:34:12-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:12-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:34:12-05:00     service = import_single_function_service(
+2026-12-08 22:34:12-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:12-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:34:12-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:34:12-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:12-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:34:12-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:34:12-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:12-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:34:12-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:34:12-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:34:12-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:34:12-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:34:12-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:34:12-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:34:12-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:34:12-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:12-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:34:12-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:34:12-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:12-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:34:12-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:34:12-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:12-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:34:12-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:34:12-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:34:14-05:00 Traceback (most recent call last):
+2026-12-08 22:34:14-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:34:14-05:00     yield
+2026-12-08 22:34:14-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:34:14-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:34:14-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:14-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:34:14-05:00     service = import_single_function_service(
+2026-12-08 22:34:14-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:14-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:34:14-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:34:14-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:14-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:34:14-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:34:14-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:14-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:34:14-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:34:14-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:34:14-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:34:14-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:34:14-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:34:14-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:34:14-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:34:14-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:14-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:34:14-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:34:14-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:14-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:34:14-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:34:14-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:14-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:34:15-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:34:15-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:34:17-05:00 Traceback (most recent call last):
+2026-12-08 22:34:17-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:34:17-05:00     yield
+2026-12-08 22:34:17-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:34:17-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:34:17-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:17-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:34:17-05:00     service = import_single_function_service(
+2026-12-08 22:34:17-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:17-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:34:17-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:34:17-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:17-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:34:17-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:34:17-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:17-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:34:17-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:34:17-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:34:17-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:34:17-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:34:17-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:34:17-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:34:17-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:34:17-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:17-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:34:17-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:34:17-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:17-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:34:17-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:34:17-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:17-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:34:17-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:34:17-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:34:28-05:00 Traceback (most recent call last):
+2026-12-08 22:34:28-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:34:28-05:00     yield
+2026-12-08 22:34:28-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:34:28-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:34:28-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:28-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:34:28-05:00     service = import_single_function_service(
+2026-12-08 22:34:28-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:28-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:34:28-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:34:28-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:28-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:34:28-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:34:28-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:28-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:34:28-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:34:28-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:34:28-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:34:28-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:34:28-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:34:28-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:34:28-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:34:28-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:28-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:34:28-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:34:28-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:28-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:34:28-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:34:28-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:34:28-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:34:28-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:34:28-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:35:10-05:00 Traceback (most recent call last):
+2026-12-08 22:35:10-05:00   File "/pkg/modal/_runtime/task_lifecycle_manager.py", line 84, in handle_task_lifecycle_exception
+2026-12-08 22:35:10-05:00     yield
+2026-12-08 22:35:10-05:00   File "/pkg/modal/_container_entrypoint.py", line 362, in hydrate_function
+2026-12-08 22:35:10-05:00     service = get_function_service(function_def, _client)
+2026-12-08 22:35:10-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:35:10-05:00   File "/pkg/modal/_container_entrypoint.py", line 340, in get_function_service
+2026-12-08 22:35:10-05:00     service = import_single_function_service(
+2026-12-08 22:35:10-05:00               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:35:10-05:00   File "/pkg/modal/_runtime/user_code_imports.py", line 509, in import_single_function_service
+2026-12-08 22:35:10-05:00     module = importlib.import_module(function_def.module_name)
+2026-12-08 22:35:10-05:00              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:35:10-05:00   File "/usr/local/lib/python3.12/importlib/__init__.py", line 90, in import_module
+2026-12-08 22:35:10-05:00     return _bootstrap._gcd_import(name[level:], package, level)
+2026-12-08 22:35:10-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:35:10-05:00   File "<frozen importlib._bootstrap>", line 1387, in _gcd_import
+2026-12-08 22:35:10-05:00   File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+2026-12-08 22:35:10-05:00   File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+2026-12-08 22:35:10-05:00   File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+2026-12-08 22:35:10-05:00   File "<frozen importlib._bootstrap_external>", line 999, in exec_module
+2026-12-08 22:35:10-05:00   File "<frozen importlib._bootstrap>", line 488, in _call_with_frames_removed
+2026-12-08 22:35:10-05:00   File "[REDACTED PATH]", line 13, in <module>
+2026-12-08 22:35:10-05:00     if b"\r" in _SETUP_SCRIPT.read_bytes():
+2026-12-08 22:35:10-05:00                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:35:10-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1019, in read_bytes
+2026-12-08 22:35:10-05:00     with self.open(mode='rb') as f:
+2026-12-08 22:35:10-05:00          ^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:35:10-05:00   File "/usr/local/lib/python3.12/pathlib.py", line 1013, in open
+2026-12-08 22:35:10-05:00     return io.open(self, mode, buffering, encoding, errors, newline)
+2026-12-08 22:35:10-05:00            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-12-08 22:35:10-05:00 FileNotFoundError: [Errno 2] No such file or directory: '/env/setup.sh'
+2026-12-08 22:35:10-05:00 Function [REDACTED PROVIDER ID] failed during startup.
+2026-12-08 22:35:10-05:00 Runner failed with exception: FileNotFoundError(2, 'No such file or directory')
+2026-12-08 22:35:36-05:00 Stopping app - user stopped from CLI.
