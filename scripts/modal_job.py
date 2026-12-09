@@ -1,4 +1,5 @@
 """Staged Modal launcher. Never run without explicit authorization for resource use."""
+import hashlib
 import json
 import os
 import re
@@ -9,7 +10,7 @@ import subprocess
 import sys
 import time
 import uuid
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import modal
 
@@ -160,6 +161,7 @@ def main(run_id: str, max_minutes: int, authorized: bool = False, seed: int = 0,
 # rather than relying on max_containers (which is scoped to an app/function).
 CANDIDATE_TIMEOUT_S = 16 * 60 * 60
 CANDIDATE_SHUTDOWN_RESERVE_S = 120
+CANDIDATE_SAMPLE_SEED = 42  # Pair the generated noise/labels and references across both training seeds.
 CANDIDATE_LEASE_NAME = "pfm-table1-candidate-lease"
 CANDIDATE_LEASE_KEY = "pfm-table1-candidate-active"
 CANDIDATE_LEASE_OWNER = "fabrizziomcl/pfm-table1"
@@ -186,7 +188,7 @@ def _candidate_command(out: Path, seed: int, index: int, row: tuple) -> list[str
         sys.executable, "scripts/run_experiment.py", "--profile", "candidate",
         "--output", str(out), "--device", "cuda", "--provider", "modal",
         "--data-dir", str(VOLUME_MOUNT / "mnist"), "--threads", "4",
-        "--seed", str(seed), "--sample-seed", str(42 + seed),
+        "--seed", str(seed), "--sample-seed", str(CANDIDATE_SAMPLE_SEED),
         "--variants", "matched", "nf", "fm",
         "--phase", phase, "--budget", budget, "--num-samples", str(count),
         "--batch-size", "128", "--eval-samples", str(count), "--reference-samples", str(count),
@@ -198,6 +200,34 @@ def _candidate_command(out: Path, seed: int, index: int, row: tuple) -> list[str
     if index > 0:
         cmd.append("--resume")  # across completed chunks of this invocation only; no automatic retries.
     return cmd
+
+
+def _candidate_verify_anchor(anchor: dict, seed: int, runner_sha: str, config_sha: str) -> None:
+    signature = anchor.get("training_signature", {})
+    phase = anchor.get("signature", {})
+    expected_caps = {"vae_epochs": 100, "main_epochs": 250, "nf_steps": 15000, "fm_pre_epochs": 250}
+    if (anchor.get("profile") != "candidate" or anchor.get("status") != "complete"
+        or anchor.get("phase") != "evaluate" or anchor.get("training_complete") is not True
+        or anchor.get("sample_counts") != {
+            "generated": 3000, "independent_generated": 3000, "independent_reference": 3000
+        }
+        or signature.get("profile") != "candidate" or signature.get("seed") != seed
+        or signature.get("training_caps") != expected_caps
+        or signature.get("training_source_sha256") != runner_sha
+        or signature.get("profile_sha256") != config_sha
+        or phase.get("seed") != seed or phase.get("sample_seed") != CANDIDATE_SAMPLE_SEED
+        or phase.get("budget") != "g7-anchor"
+        or set(anchor.get("variants", {})) != {"matched", "nf", "fm"}):
+        raise RuntimeError("Candidate primary metrics do not match the authorized size, scope, or source")
+    for tag, entry in anchor["variants"].items():
+        raw = entry.get("points", {}).get("g7-anchor", {}).get("metrics")
+        if not isinstance(raw, str):
+            raise RuntimeError(f"Missing candidate anchor metrics for {tag}")
+        path = PurePosixPath(raw)
+        if (path.parts[:2] != (tag, "points") or len(path.parts) != 4
+            or f"g7-anchor-n3000-b128-s{CANDIDATE_SAMPLE_SEED}-" not in path.parts[2]
+            or path.name != "metrics-g3000-r3000.json"):
+            raise RuntimeError(f"Unexpected anchor metrics path for {tag}")
 
 
 def _lease(allow_create: bool):
@@ -291,11 +321,11 @@ def candidate_gpu(run_id: str, seed: int, token: str) -> None:
                     _candidate_child(_candidate_command(out, seed, index, row), log, env, remaining)
                 if stage == "anchor-metrics":
                     anchor = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-                    if (anchor.get("profile") != "candidate" or anchor.get("status") != "complete"
-                        or anchor.get("sample_counts") != {
-                            "generated": 3000, "independent_generated": 3000, "independent_reference": 3000
-                        }):
-                        raise RuntimeError("Candidate primary metrics are not verified complete at the authorized size")
+                    _candidate_verify_anchor(
+                        anchor, seed,
+                        hashlib.sha256((REMOTE / "scripts" / "run_experiment.py").read_bytes()).hexdigest(),
+                        hashlib.sha256((REMOTE / "configs" / "profiles.yaml").read_bytes()).hexdigest(),
+                    )
                     _candidate_state(out / "candidate-anchor-manifest.json", anchor)
                 stage_record["status"] = "complete"
                 print(f"CANDIDATE {stage}: complete", flush=True)
