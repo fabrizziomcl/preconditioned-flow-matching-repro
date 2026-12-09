@@ -8,17 +8,9 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-_SETUP_SCRIPT = ROOT / "env" / "setup.sh"
-if b"\r" in _SETUP_SCRIPT.read_bytes():
-    raise RuntimeError(
-        "env/setup.sh has CRLF line endings, which Linux Bash cannot run. "
-        "On Windows, use a fresh clone with git -c core.autocrlf=false clone "
-        "and verify git ls-files --eol env/setup.sh shows w/lf before trying again."
-    )
-
 import modal
 
+ROOT = Path(__file__).resolve().parents[1]
 REMOTE = Path("/opt/pfm")
 VOLUME_MOUNT = Path("/repro")
 GPU = "L4"
@@ -36,6 +28,16 @@ image = (
     .add_local_dir(ROOT / "scripts", (REMOTE / "scripts").as_posix(), ignore=["__pycache__"])
 )
 artifacts = modal.Volume.from_name("pfm-table1-artifacts", create_if_missing=False)
+
+
+def _validate_shell_script(script: Path) -> None:
+    """Run only when the checkout or remote mount is known to exist."""
+    if b"\r" in script.read_bytes():
+        raise RuntimeError(
+            "env/setup.sh has CRLF line endings, which Linux Bash cannot run. "
+            "On Windows use a fresh git -c core.autocrlf=false clone; verify "
+            "git ls-files --eol env/setup.sh shows w/lf before starting Modal."
+        )
 
 
 def _run(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool, profile: str) -> None:
@@ -63,6 +65,7 @@ def _run(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool, pr
     statefile.write_text(json.dumps(state, indent=2) + "\n")
     with (out / "modal-wrapper.log").open("a", buffering=1) as log:
         try:
+            _validate_shell_script(REMOTE / "env" / "setup.sh")
             subprocess.run(["bash", "env/setup.sh"], cwd=REMOTE, env=dict(env, PFM_SKIP_PIP="1"), check=True,
                            stdout=log, stderr=subprocess.STDOUT, timeout=limit)
             elapsed = time.monotonic() - start
@@ -83,6 +86,7 @@ def _run(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool, pr
             raise
         except Exception as exc:
             state.update(status="failed", error_type=type(exc).__name__)
+            print(f"{type(exc).__name__}: {exc}", file=log)
             raise
         finally:
             state["elapsed_seconds_in_wrapper"] = time.monotonic() - start
@@ -120,6 +124,7 @@ def calibrate(run_id: str, max_minutes: int) -> None:
 def calibration(run_id: str, max_minutes: int = 10, authorized: bool = False):
     if not authorized or not 1 <= max_minutes <= 10 or not run_id.startswith("pfm-calibration-"):
         raise ValueError("Require explicit credits-only approval, a pfm-calibration- run ID, and at most 10 active minutes")
+    _validate_shell_script(ROOT / "env" / "setup.sh")
     calibrate.remote(run_id, max_minutes)
 
 
