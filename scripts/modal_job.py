@@ -1,11 +1,14 @@
 """Staged Modal launcher. Never run without explicit authorization for resource use."""
+import json
 import os
 import re
 import shutil
+import signal
 import tempfile
 import subprocess
 import sys
 import time
+import uuid
 from pathlib import Path
 
 import modal
@@ -150,3 +153,194 @@ def main(run_id: str, max_minutes: int, authorized: bool = False, seed: int = 0,
     if budget not in ("common", "matched-nfe", "native", "all"):
         raise ValueError("Invalid inference sweep")
     reproduce.remote(run_id, seed, max_minutes, budget, resume)
+
+
+# Private, fixed-scope two-seed candidate. A single invocation runs one seed.
+# The local coordinator takes a workspace-wide private lease before dispatch,
+# rather than relying on max_containers (which is scoped to an app/function).
+CANDIDATE_TIMEOUT_S = 16 * 60 * 60
+CANDIDATE_SHUTDOWN_RESERVE_S = 120
+CANDIDATE_LEASE_NAME = "pfm-table1-candidate-lease"
+CANDIDATE_LEASE_KEY = "pfm-table1-candidate-active"
+CANDIDATE_LEASE_OWNER = "fabrizziomcl/pfm-table1"
+CANDIDATE_PLAN = (
+    ("vae", "train", "g7-anchor", 270, 3000),
+    ("matched", "train", "g7-anchor", 120, 3000),
+    ("nf-pre", "train", "g7-anchor", 270, 3000),
+    ("nf-flow", "train", "g7-anchor", 120, 3000),
+    ("fm-pre", "train", "g7-anchor", 105, 3000),
+    ("fm-flow", "train", "g7-anchor", 45, 3000),
+    ("anchor-metrics", "evaluate", "g7-anchor", 20, 3000),
+    ("equal-nfe-timing", "sample", "sweep", 10, 130),
+)
+
+
+def _validate_candidate_identity(run_id: str, seed: int) -> None:
+    if seed not in (0, 1) or not re.fullmatch(rf"pfm-candidate-[a-zA-Z0-9_-]{{1,39}}-s{seed}", run_id):
+        raise ValueError("Use a new pfm-candidate-…-s0 or -s1 run ID matching paired seed 0 or 1")
+
+
+def _candidate_command(out: Path, seed: int, index: int, row: tuple) -> list[str]:
+    stage, phase, budget, _, count = row
+    cmd = [
+        sys.executable, "scripts/run_experiment.py", "--profile", "candidate",
+        "--output", str(out), "--device", "cuda", "--provider", "modal",
+        "--data-dir", str(VOLUME_MOUNT / "mnist"), "--threads", "4",
+        "--seed", str(seed), "--sample-seed", str(42 + seed),
+        "--variants", "matched", "nf", "fm",
+        "--phase", phase, "--budget", budget, "--num-samples", str(count),
+        "--batch-size", "128", "--eval-samples", str(count), "--reference-samples", str(count),
+        "--vae-epochs", "100", "--main-epochs", "250", "--nf-steps", "15000",
+        "--fm-pre-epochs", "250",
+    ]
+    if phase == "train":
+        cmd.extend(("--train-stages", stage))
+    if index > 0:
+        cmd.append("--resume")  # across completed chunks of this invocation only; no automatic retries.
+    return cmd
+
+
+def _lease(allow_create: bool):
+    return modal.Dict.from_name(CANDIDATE_LEASE_NAME, create_if_missing=allow_create)
+
+
+def _holds_lease(current: object, run_id: str, seed: int, token: str) -> bool:
+    return (isinstance(current, dict) and current.get("owner") == CANDIDATE_LEASE_OWNER
+            and current.get("run_id") == run_id and current.get("seed") == seed
+            and current.get("token") == token)
+
+
+def _candidate_child(cmd, log, env, timeout):
+    """Keep all child work in one process group and stop it at the stage cutoff."""
+    with subprocess.Popen(cmd, cwd=REMOTE, env=env, stdout=log,
+                          stderr=subprocess.STDOUT, start_new_session=True) as child:
+        try:
+            rc = child.wait(timeout=timeout)
+            if rc:
+                raise subprocess.CalledProcessError(rc, cmd)
+        except BaseException:
+            # Only the new session we started; never signal other tasks.
+            try:
+                os.killpg(child.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            child.wait()
+            raise
+
+
+def _candidate_state(path: Path, record: dict) -> None:
+    partial = path.with_suffix(".tmp")
+    partial.write_text(json.dumps(record, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    partial.replace(path)
+
+
+@APP.function(
+    image=image, gpu=GPU, cpu=(4.0, 4.0), memory=(16384, 16384),
+    max_containers=1, retries=0, timeout=CANDIDATE_TIMEOUT_S,
+    volumes={VOLUME_MOUNT.as_posix(): artifacts},
+)
+def candidate_gpu(run_id: str, seed: int, token: str) -> None:
+    _validate_candidate_identity(run_id, seed)
+    lease = _lease(allow_create=False)
+    if not _holds_lease(lease.get(CANDIDATE_LEASE_KEY), run_id, seed, token):
+        raise RuntimeError("Candidate launch has no matching authorized workspace lease")
+    out = VOLUME_MOUNT / "runs" / run_id
+    out.mkdir(parents=True, exist_ok=False)
+    records_dir = out / "candidate-stage-stdout"
+    records_dir.mkdir()
+    state_path = out / "candidate-wrapper.json"
+    state = {
+        "profile": "candidate", "status": "running", "seed": seed, "provider": "modal",
+        "requested_gpu": GPU, "cpu_request_and_limit": 4, "memory_request_and_limit_mib": 16384,
+        "started_utc_epoch": time.time(), "provider_hard_timeout_s": CANDIDATE_TIMEOUT_S,
+        "stages": [],
+    }
+    start = time.monotonic()
+    deadline = start + CANDIDATE_TIMEOUT_S - CANDIDATE_SHUTDOWN_RESERVE_S
+    env = dict(os.environ, PFM_UPSTREAM="/tmp/pfm-upstream", PYTHONUNBUFFERED="1")
+    completed_record_commit = False
+    try:
+        _candidate_state(state_path, state)
+        artifacts.commit()
+        with (records_dir / "setup.log").open("x", encoding="utf-8", buffering=1) as log:
+            try:
+                _validate_shell_script(REMOTE / "env" / "setup.sh")
+                _candidate_child(["bash", "env/setup.sh"], log, dict(env, PFM_SKIP_PIP="1"),
+                                 min(300, max(1, deadline - time.monotonic())))
+            except Exception as exc:
+                print(f"{type(exc).__name__}: {exc}", file=log)
+                raise
+        for index, row in enumerate(CANDIDATE_PLAN):
+            stage, phase, budget, minutes, count = row
+            stage_record = {
+                "stage": stage, "phase": phase, "budget": budget, "sample_count": count if phase != "train" else 0,
+                "stage_cap_seconds": minutes * 60, "status": "running",
+                "log": f"candidate-stage-stdout/{index:02d}-{stage}.log",
+            }
+            state["stages"].append(stage_record)
+            phase_start = time.monotonic()
+            try:
+                _candidate_state(state_path, state)
+                artifacts.commit()
+                remaining = min(minutes * 60 - (time.monotonic() - phase_start), deadline - time.monotonic())
+                if remaining <= 0:
+                    raise TimeoutError("No time remains before the authorized cutoff")
+                stage_record["subprocess_timeout_s"] = remaining
+                print(f"CANDIDATE {stage}: started", flush=True)
+                with (out / stage_record["log"]).open("x", encoding="utf-8", buffering=1) as log:
+                    _candidate_child(_candidate_command(out, seed, index, row), log, env, remaining)
+                if stage == "anchor-metrics":
+                    anchor = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+                    if (anchor.get("profile") != "candidate" or anchor.get("status") != "complete"
+                        or anchor.get("sample_counts") != {
+                            "generated": 3000, "independent_generated": 3000, "independent_reference": 3000
+                        }):
+                        raise RuntimeError("Candidate primary metrics are not verified complete at the authorized size")
+                    _candidate_state(out / "candidate-anchor-manifest.json", anchor)
+                stage_record["status"] = "complete"
+                print(f"CANDIDATE {stage}: complete", flush=True)
+            except (subprocess.TimeoutExpired, TimeoutError):
+                stage_record["status"] = "stopped_time_limit"
+                raise
+            except Exception as exc:
+                stage_record.update(status="failed", error_type=type(exc).__name__)
+                raise
+            finally:
+                stage_record["wall_seconds"] = time.monotonic() - phase_start
+                _candidate_state(state_path, state)
+                artifacts.commit()
+        state["status"] = "complete"
+    except (subprocess.TimeoutExpired, TimeoutError):
+        state["status"] = "stopped_time_limit"
+        raise
+    except Exception as exc:
+        state.update(status="failed", error_type=type(exc).__name__)
+        raise
+    finally:
+        state["elapsed_seconds_in_wrapper"] = time.monotonic() - start
+        _candidate_state(state_path, state)
+        artifacts.commit()
+        completed_record_commit = True
+        # Fail closed if state persistence or the process is unexpectedly lost.
+        # Never clear a stale lock automatically or touch another run's lock.
+        if completed_record_commit and _holds_lease(lease.get(CANDIDATE_LEASE_KEY), run_id, seed, token):
+            lease.pop(CANDIDATE_LEASE_KEY)
+
+
+@APP.local_entrypoint()
+def candidate(run_id: str, seed: int, authorized: bool = False):
+    if not authorized:
+        raise RuntimeError("Require separate explicit authorization for this bounded candidate seed")
+    _validate_candidate_identity(run_id, seed)
+    _validate_shell_script(ROOT / "env" / "setup.sh")
+    token = uuid.uuid4().hex
+    lease = _lease(allow_create=True)
+    if lease.put(CANDIDATE_LEASE_KEY, {
+        "owner": CANDIDATE_LEASE_OWNER, "run_id": run_id, "seed": seed,
+        "token": token, "created_utc_epoch": time.time(),
+    }, skip_if_exists=True) is not True:
+        raise RuntimeError("A candidate lease already exists; check exact app state. No GPU dispatched.")
+    # On transport error, leave the lease intact: the call may have been accepted.
+    # Use the CLI's --detach flag for this entrypoint so a client disconnect does
+    # not stop work. A disconnected terminal is not permission to replay.
+    candidate_gpu.remote(run_id, seed, token)
