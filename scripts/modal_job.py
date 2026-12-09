@@ -1,6 +1,7 @@
 """Staged Modal launcher. Never run without explicit authorization for resource use."""
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -164,6 +165,18 @@ CANDIDATE_SHUTDOWN_RESERVE_S = 120
 CANDIDATE_SAMPLE_SEED = 42  # Pair the generated noise/labels and references across both training seeds.
 CANDIDATE_LEASE_NAME = "pfm-table1-candidate-lease"
 CANDIDATE_LEASE_KEY = "pfm-table1-candidate-active"
+CANDIDATE_PREFLIGHT_TIMEOUT_S = 35 * 60
+CANDIDATE_PREFLIGHT_ACTIVE_S = 30 * 60
+CANDIDATE_PREFLIGHT_ID = "pfm-candidate-preflight-20261209"
+CANDIDATE_PREFLIGHT_PLAN = (
+    ("vae", "train", "g7-anchor", 5, 100),
+    ("matched", "train", "g7-anchor", 3, 100),
+    ("nf-pre", "train", "g7-anchor", 2, 100),
+    ("nf-flow", "train", "g7-anchor", 3, 100),
+    ("fm-pre", "train", "g7-anchor", 3, 100),
+    ("fm-flow", "train", "g7-anchor", 8, 100),
+    ("anchor-metrics", "evaluate", "g7-anchor", 5, 100),
+)
 CANDIDATE_LEASE_OWNER = "fabrizziomcl/pfm-table1"
 CANDIDATE_PLAN = (
     ("vae", "train", "g7-anchor", 270, 3000),
@@ -182,8 +195,9 @@ def _validate_candidate_identity(run_id: str, seed: int) -> None:
         raise ValueError("Use a new pfm-candidate-…-s0 or -s1 run ID matching paired seed 0 or 1")
 
 
-def _candidate_command(out: Path, seed: int, index: int, row: tuple) -> list[str]:
+def _candidate_command(out: Path, seed: int, index: int, row: tuple, preflight: bool = False) -> list[str]:
     stage, phase, budget, _, count = row
+    epochs = ("1", "1", "10", "1") if preflight else ("100", "250", "15000", "250")
     cmd = [
         sys.executable, "scripts/run_experiment.py", "--profile", "candidate",
         "--output", str(out), "--device", "cuda", "--provider", "modal",
@@ -192,8 +206,8 @@ def _candidate_command(out: Path, seed: int, index: int, row: tuple) -> list[str
         "--variants", "matched", "nf", "fm",
         "--phase", phase, "--budget", budget, "--num-samples", str(count),
         "--batch-size", "128", "--eval-samples", str(count), "--reference-samples", str(count),
-        "--vae-epochs", "100", "--main-epochs", "250", "--nf-steps", "15000",
-        "--fm-pre-epochs", "250",
+        "--vae-epochs", epochs[0], "--main-epochs", epochs[1], "--nf-steps", epochs[2],
+        "--fm-pre-epochs", epochs[3],
     ]
     if phase == "train":
         cmd.extend(("--train-stages", stage))
@@ -240,6 +254,56 @@ def _holds_lease(current: object, run_id: str, seed: int, token: str) -> bool:
             and current.get("token") == token)
 
 
+def _check_preflight_anchor(anchor: dict, out: Path) -> None:
+    sig = anchor.get("training_signature", {})
+    phase = anchor.get("signature", {})
+    if (anchor.get("profile") != "candidate" or anchor.get("status") != "complete"
+        or anchor.get("phase") != "evaluate" or anchor.get("training_complete") is not True
+        or anchor.get("sample_counts") != {
+            "generated": 100, "independent_generated": 100, "independent_reference": 100
+        }
+        or sig.get("seed") != 0 or sig.get("training_caps") != {
+            "vae_epochs": 1, "main_epochs": 1, "nf_steps": 10, "fm_pre_epochs": 1
+        }
+        or sig.get("training_source_sha256") != hashlib.sha256((REMOTE / "scripts" / "run_experiment.py").read_bytes()).hexdigest()
+        or sig.get("profile_sha256") != hashlib.sha256((REMOTE / "configs" / "profiles.yaml").read_bytes()).hexdigest()
+        or phase.get("sample_seed") != CANDIDATE_SAMPLE_SEED or phase.get("budget") != "g7-anchor"
+        or set(anchor.get("variants", {})) != {"matched", "nf", "fm"}):
+        raise RuntimeError("Engineering anchor manifest does not match the fixed preflight scope")
+    refs = set()
+    feature_sha = "0cc3c7bd75056d25e46cba549dc184522069b81e9787eff6df84f397bd52a5ef"
+    for name, variant in anchor["variants"].items():
+        point = variant.get("points", {}).get("g7-anchor", {})
+        raw = point.get("metrics")
+        if not isinstance(raw, str):
+            raise RuntimeError(f"Missing engineering anchor metrics: {name}")
+        p = PurePosixPath(raw)
+        if (p.parts[:2] != (name, "points") or len(p.parts) != 4
+            or not p.parts[2].startswith("g7-anchor-n100-b128-s42-")
+            or p.name != "metrics-g100-r100.json"):
+            raise RuntimeError(f"Unexpected engineering metrics path: {name}")
+        metrics = json.loads((out / p).read_text(encoding="utf-8"))
+        if (metrics.get("protocol") != "independent/inception-v3-imagenet"
+            or metrics.get("extractor", {}).get("weights_sha256") != feature_sha
+            or metrics.get("n_reference") != 100 or metrics.get("n_generated") != 100
+            or metrics.get("evaluation_seed") != CANDIDATE_SAMPLE_SEED
+            or set(metrics.get("metrics", {})) != {"fid", "mmd_squared", "precision", "recall"}
+            or not all(isinstance(v, (int, float)) and math.isfinite(v) for v in metrics["metrics"].values())
+            or metrics.get("generated_conditioning_histogram") != {str(i): 10 for i in range(10)}
+            or metrics.get("reference_conditioning_histogram") != {str(i): 10 for i in range(10)}):
+            raise RuntimeError(f"Invalid or unbalanced engineering feature metrics: {name}")
+        refs.add(metrics.get("reference_indices_sha256"))
+        timing_path = PurePosixPath(point.get("timing", ""))
+        if timing_path != p.with_name("timing.json"):
+            raise RuntimeError(f"Missing paired inference timing: {name}")
+        timing = json.loads((out / timing_path).read_text(encoding="utf-8"))
+        if (timing.get("gpu") != "NVIDIA L4" or timing.get("main_nfe") != 60
+            or timing.get("inverse_nfe") != (60 if name == "fm" else 0)):
+            raise RuntimeError(f"Unexpected engineering inference conditions: {name}")
+    if len(refs) != 1 or None in refs:
+        raise RuntimeError("Engineering comparison used unmatched reference indices")
+
+
 def _candidate_child(cmd, log, env, timeout):
     """Keep all child work in one process group and stop it at the stage cutoff."""
     with subprocess.Popen(cmd, cwd=REMOTE, env=env, stdout=log,
@@ -270,23 +334,44 @@ def _candidate_state(path: Path, record: dict) -> None:
     volumes={VOLUME_MOUNT.as_posix(): artifacts},
 )
 def candidate_gpu(run_id: str, seed: int, token: str) -> None:
-    _validate_candidate_identity(run_id, seed)
+    _candidate_execute(run_id, seed, token, preflight=False)
+
+
+@APP.function(
+    image=image, gpu=GPU, cpu=(4.0, 4.0), memory=(16384, 16384),
+    max_containers=1, retries=0, timeout=CANDIDATE_PREFLIGHT_TIMEOUT_S,
+    volumes={VOLUME_MOUNT.as_posix(): artifacts},
+)
+def candidate_preflight_gpu(run_id: str, seed: int, token: str) -> None:
+    _candidate_execute(run_id, seed, token, preflight=True)
+
+
+def _candidate_execute(run_id: str, seed: int, token: str, preflight: bool) -> None:
+    if preflight:
+        if run_id != CANDIDATE_PREFLIGHT_ID or seed != 0:
+            raise ValueError("Engineering preflight has one fixed run ID and training seed")
+    else:
+        _validate_candidate_identity(run_id, seed)
     lease = _lease(allow_create=False)
     if not _holds_lease(lease.get(CANDIDATE_LEASE_KEY), run_id, seed, token):
         raise RuntimeError("Candidate launch has no matching authorized workspace lease")
     out = VOLUME_MOUNT / "runs" / run_id
     out.mkdir(parents=True, exist_ok=False)
+    plan = CANDIDATE_PREFLIGHT_PLAN if preflight else CANDIDATE_PLAN
+    hard_timeout_s = CANDIDATE_PREFLIGHT_TIMEOUT_S if preflight else CANDIDATE_TIMEOUT_S
+    active_timeout_s = CANDIDATE_PREFLIGHT_ACTIVE_S if preflight else hard_timeout_s - CANDIDATE_SHUTDOWN_RESERVE_S
     records_dir = out / "candidate-stage-stdout"
     records_dir.mkdir()
     state_path = out / "candidate-wrapper.json"
     state = {
         "profile": "candidate", "status": "running", "seed": seed, "provider": "modal",
         "requested_gpu": GPU, "cpu_request_and_limit": 4, "memory_request_and_limit_mib": 16384,
-        "started_utc_epoch": time.time(), "provider_hard_timeout_s": CANDIDATE_TIMEOUT_S,
+        "started_utc_epoch": time.time(), "provider_hard_timeout_s": hard_timeout_s,
+        "active_timeout_s": active_timeout_s, "evidence_use": "engineering_only" if preflight else "candidate_not_verdict",
         "stages": [],
     }
     start = time.monotonic()
-    deadline = start + CANDIDATE_TIMEOUT_S - CANDIDATE_SHUTDOWN_RESERVE_S
+    deadline = start + active_timeout_s
     env = dict(os.environ, PFM_UPSTREAM="/tmp/pfm-upstream", PYTHONUNBUFFERED="1")
     completed_record_commit = False
     try:
@@ -300,7 +385,7 @@ def candidate_gpu(run_id: str, seed: int, token: str) -> None:
             except Exception as exc:
                 print(f"{type(exc).__name__}: {exc}", file=log)
                 raise
-        for index, row in enumerate(CANDIDATE_PLAN):
+        for index, row in enumerate(plan):
             stage, phase, budget, minutes, count = row
             stage_record = {
                 "stage": stage, "phase": phase, "budget": budget, "sample_count": count if phase != "train" else 0,
@@ -318,14 +403,20 @@ def candidate_gpu(run_id: str, seed: int, token: str) -> None:
                 stage_record["subprocess_timeout_s"] = remaining
                 print(f"CANDIDATE {stage}: started", flush=True)
                 with (out / stage_record["log"]).open("x", encoding="utf-8", buffering=1) as log:
-                    _candidate_child(_candidate_command(out, seed, index, row), log, env, remaining)
+                    _candidate_child(_candidate_command(out, seed, index, row, preflight), log, env, remaining)
                 if stage == "anchor-metrics":
                     anchor = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
-                    _candidate_verify_anchor(
-                        anchor, seed,
-                        hashlib.sha256((REMOTE / "scripts" / "run_experiment.py").read_bytes()).hexdigest(),
-                        hashlib.sha256((REMOTE / "configs" / "profiles.yaml").read_bytes()).hexdigest(),
-                    )
+                    if preflight:
+                        _check_preflight_anchor(anchor, out)
+                        anchor["evidence_use"] = "engineering_only"
+                        anchor["warnings"].append("Engineering preflight: never reuse these checkpoints or scores for candidate or Table 1 evidence.")
+                        _candidate_state(out / "manifest.json", anchor)
+                    else:
+                        _candidate_verify_anchor(
+                            anchor, seed,
+                            hashlib.sha256((REMOTE / "scripts" / "run_experiment.py").read_bytes()).hexdigest(),
+                            hashlib.sha256((REMOTE / "configs" / "profiles.yaml").read_bytes()).hexdigest(),
+                        )
                     _candidate_state(out / "candidate-anchor-manifest.json", anchor)
                 stage_record["status"] = "complete"
                 print(f"CANDIDATE {stage}: complete", flush=True)
@@ -339,6 +430,13 @@ def candidate_gpu(run_id: str, seed: int, token: str) -> None:
                 stage_record["wall_seconds"] = time.monotonic() - phase_start
                 _candidate_state(state_path, state)
                 artifacts.commit()
+                if preflight:
+                    # Force the next subprocess to see only the published volume
+                    # snapshot, exercising checkpoint recovery across chunks.
+                    artifacts.reload()
+                    check = json.loads(state_path.read_text(encoding="utf-8"))
+                    if check.get("stages", [])[-1].get("status") != "complete":
+                        raise RuntimeError("Preflight stage did not survive volume commit/reload")
         state["status"] = "complete"
     except (subprocess.TimeoutExpired, TimeoutError):
         state["status"] = "stopped_time_limit"
@@ -374,3 +472,19 @@ def candidate(run_id: str, seed: int, authorized: bool = False):
     # Use the CLI's --detach flag for this entrypoint so a client disconnect does
     # not stop work. A disconnected terminal is not permission to replay.
     candidate_gpu.remote(run_id, seed, token)
+
+
+
+@APP.local_entrypoint()
+def candidate_preflight(run_id: str, authorized: bool = False):
+    if not authorized or run_id != CANDIDATE_PREFLIGHT_ID:
+        raise RuntimeError("Require explicit approval for the single bounded engineering preflight")
+    _validate_shell_script(ROOT / "env" / "setup.sh")
+    token = uuid.uuid4().hex
+    lease = _lease(allow_create=True)
+    if lease.put(CANDIDATE_LEASE_KEY, {
+        "owner": CANDIDATE_LEASE_OWNER, "run_id": run_id, "seed": 0,
+        "token": token, "created_utc_epoch": time.time(),
+    }, skip_if_exists=True) is not True:
+        raise RuntimeError("A candidate lease already exists. No GPU dispatched.")
+    candidate_preflight_gpu.remote(run_id, 0, token)
