@@ -91,6 +91,24 @@ R3 completed 10/10 stages in 137.403 s of wrapper wall time. It used the real mo
 
 These are stagewise linear extrapolations from very few observations, not hard bounds. Native released horizons project ~62.57 h before overhead in the same calibration method. Neither projection includes validation, FM cache preprocessing, checkpoint/EMA/volume activity, launch/setup, evaluation, or billing overhead. The private staged candidate launcher targets seed 0 then seed 1 with one L4 lease, fixed sample/reference seed 42, per-stage stop times, up to 16 elapsed container hours per seed including a shutdown reserve, no automatic retry, all variants trained before quality evaluation, and the timing sweep gated on valid complete anchor evidence. The stage ceilings are guards, not promises of completion or permission to widen the budget.
 
+### Full-shape CUDA preflight (engineering only)
+
+Modal application `ap-Vr9LgdriSSad09iv52MxR5` completed and stopped with zero live containers. Wrapper wall time: **742.537 s**; provider-posted gross usage: **USD 0.22006930** (not net spend or an estimate of a candidate seed). It exercised six full-shape training chunks using reduced optimization budgets and the separate Appendix G.7-inspired evaluation path:
+
+| Preflight stage | Observed wrapper stage time |
+|---|---:|
+| Shared VAE | 127.62 s |
+| Enlarged main | 45.40 s |
+| NF preconditioner | 31.07 s |
+| NF main | 41.17 s |
+| FM preconditioner | 41.36 s |
+| FM cache + main | 320.58 s |
+| G.7-inspired evaluation | 71.42 s |
+
+The evaluator returned finite values for all three arms with 100 decoded and 100 reference images per arm, the same frozen Inception weights hash, and the same reference selection. Zero precision/recall scores at this engineering-only scale are not interpretable for the Table 1 claim. These observations confirm the CUDA code path, evaluation setup and cache/measurement plumbing; their reduced fitting and scoring budgets do not establish quality, coverage, a candidate runtime, or any reproduction verdict. They do not populate any candidate metric cell.
+
+Seed 0 (`pfm-candidate-20261209-s0`) was dispatched once at pinned `f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5` as [Modal `ap-V68p3kA9wiuMtW6TfOwnjd`](https://modal.com/apps/fabrizziomcl/main/ap-V68p3kA9wiuMtW6TfOwnjd). The verified state is **provisioning, pending VAE**: no stage or scientific result is asserted. The approved ceiling is 16 h, one L4, hard 4 physical CPU cores and 16 GiB memory, no retries. Seed 1 has not started; it requires seed 0 completion, budget clearance, and zero live tasks.
+
 ## 6. Final evidence and verdict gate
 
 Populate the ledger only from verified manifests and logs. Before synthesizing results, verify candidate SHA/lockfile, run and seed IDs, matching VAE hashes within seed, effective variant settings and parameter counts, valid completion/checkpoint hashes, completed anchor evaluation and example grids for all three variants, complete failure/timeout evidence, and a shared benchmark basis. Keep approved plans, actuals and any projections separate. Explain every deviation: reduced budgets, reconstructed control, release revision and training conflicts, missing original metrics/checkpoints, non-held-out reference, or incomplete seed/metric sweeps.

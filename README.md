@@ -8,7 +8,7 @@ This is the private integration branch for the NeurIPS 2026 ML Intern Reproducti
 |---|---|
 | Full scientific protocol, published Table 1, calibration, limitations and verdict gates | [Replication report](docs/FULL_REPLICATION_REPORT.md) |
 | Run inventory, failed attempts, and candidate result placeholders | [Experiment ledger](docs/EXPERIMENT_LEDGER.md) |
-| Exact bounded experiment and launcher interface | [Candidate protocol](docs/CANDIDATE.md), [candidate launcher](scripts/modal_job.py) |
+| Exact bounded experiment and launcher interface | [Frozen two-seed protocol](hub-staging/submission/reproduction/docs/CANDIDATE.md), [candidate launcher](scripts/modal_job.py) |
 | Pinned local or provider environment and entry point | [Environment](env/requirements.txt), [setup](env/setup.sh), [profiles](configs/profiles.yaml), [runner](scripts/run_experiment.py), [Colab smoke notebook](notebooks/colab_smoke.ipynb) |
 | Independent image metrics, inference timing and paired aggregation | [Evaluator](scripts/evaluate.py), [timing](scripts/time_sampling.py), [aggregator](scripts/aggregate_candidate_results.py), [synthetic aggregator tests](tests/test_aggregate_candidate_results.py) |
 | Private staging for reproduction and interactive Explainer Spaces | [Hub staging index](hub-staging/README.md), [reproduction Space](hub-staging/submission/README.md), [Explainer](hub-staging/explainer/README.md) |
@@ -38,6 +38,11 @@ python scripts/aggregate_candidate_results.py \
 ```
 
 This validates provenance and writes `results.json` and `REPORT.md`. Without both validated seeds it does not assert paired conclusions. A preliminary report needs the explicit preliminary flag and should not be promoted to a final verdict.
+
+## Current status
+
+- **Latest engineering check:** the separate full-shape Modal preflight completed in 742.537 s at a provider-posted gross USD 0.22006930. It checked all three CUDA arms and the frozen Inception path at 100 generated/reference images per arm. It is not a candidate result. See the [preflight report](docs/FULL_REPLICATION_REPORT.md#full-shape-cuda-preflight-engineering-only).
+- **Candidate:** Seed 0 (`pfm-candidate-20261209-s0`) was dispatched once at pinned `f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5` as [Modal `ap-V68p3kA9wiuMtW6TfOwnjd`](https://modal.com/apps/fabrizziomcl/main/ap-V68p3kA9wiuMtW6TfOwnjd). The verified state is **provisioning, pending VAE**: no stage or scientific result is asserted. The approved ceiling is 16 h, one L4, hard 4 physical CPU cores and 16 GiB memory, no retries. Seed 1 has not started; it requires seed 0 completion, budget clearance, and zero live tasks.
 
 ## Release is not ready
 
