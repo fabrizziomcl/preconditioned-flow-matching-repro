@@ -1,6 +1,8 @@
 """Staged Modal launcher. Never run without explicit authorization for resource use."""
 import os
 import re
+import shutil
+import tempfile
 import subprocess
 import sys
 import time
@@ -15,6 +17,7 @@ GPU = "L4"
 MAX_SECONDS = 8 * 60 * 60
 APP = modal.App("pfm-table1-reproduction")
 PILOT_MAX_SECONDS = 15 * 60
+CALIBRATION_MAX_SECONDS = 12 * 60
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -33,7 +36,7 @@ def _run(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool, pr
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,59}", run_id):
         raise ValueError("Use a simple, nonidentifying run ID")
     limit = max_minutes * 60
-    ceiling = PILOT_MAX_SECONDS if profile == "smoke" else MAX_SECONDS
+    ceiling = {"smoke": PILOT_MAX_SECONDS, "calibration": CALIBRATION_MAX_SECONDS, "full": MAX_SECONDS}[profile]
     if not 60 <= limit <= ceiling - 120:
         raise ValueError("Wall-clock allowance must leave two minutes for shutdown and upload")
     out = VOLUME_MOUNT / "runs" / run_id
@@ -42,6 +45,10 @@ def _run(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool, pr
     out.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, PFM_UPSTREAM="/tmp/pfm-upstream", PYTHONUNBUFFERED="1")
     start = time.monotonic()
+    # Calibration checkpoints are incompatible with scientific runs and never
+    # land in the private volume. Preserve only lightweight diagnostic evidence.
+    calibration_temp = tempfile.TemporaryDirectory(prefix="pfm-calibration-") if profile == "calibration" else None
+    run_out = Path(calibration_temp.name) if calibration_temp is not None else out
     state = {"provider": "modal", "gpu_requested": GPU, "authorized_subprocess_minutes": max_minutes,
              "seed": seed, "sampling_budget": budget, "status": "running", "profile": profile}
     statefile = out / "modal-wrapper.json"
@@ -55,7 +62,7 @@ def _run(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool, pr
             if remaining <= 0:
                 raise TimeoutError("No runtime remains after setup")
             cmd = [sys.executable, "scripts/run_experiment.py", "--profile", profile,
-                   "--device", "cuda", "--provider", "modal", "--output", str(out),
+                   "--device", "cuda", "--provider", "modal", "--output", str(run_out),
                    "--data-dir", str(VOLUME_MOUNT / "mnist"), "--seed", str(seed),
                    "--budget", budget, "--threads", "4"]
             if resume:
@@ -72,6 +79,18 @@ def _run(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool, pr
         finally:
             state["elapsed_seconds_in_wrapper"] = time.monotonic() - start
             statefile.write_text(json.dumps(state, indent=2) + "\n")
+            if calibration_temp is not None:
+                try:
+                    keep = [run_out / "manifest.json", run_out / "pip-freeze.txt",
+                            *run_out.glob("logs/*.log"), *run_out.glob("*/resolved_config.yaml"),
+                            *run_out.glob("*/samples/timing.json")]
+                    for path in keep:
+                        if path.is_file():
+                            dest = out / path.relative_to(run_out)
+                            dest.parent.mkdir(parents=True, exist_ok=True)
+                            shutil.copyfile(path, dest)
+                finally:
+                    calibration_temp.cleanup()
             artifacts.commit()
 
 
@@ -82,6 +101,18 @@ GPU_CONFIG = dict(image=image, gpu=GPU, cpu=4.0, memory=16384, max_containers=1,
 @APP.function(timeout=PILOT_MAX_SECONDS, **GPU_CONFIG)
 def pilot(run_id: str, max_minutes: int) -> None:
     _run(run_id, 0, max_minutes, "common", False, "smoke")
+
+
+@APP.function(timeout=CALIBRATION_MAX_SECONDS, **GPU_CONFIG)
+def calibrate(run_id: str, max_minutes: int) -> None:
+    _run(run_id, 0, max_minutes, "common", False, "calibration")
+
+
+@APP.local_entrypoint()
+def calibration(run_id: str, max_minutes: int = 10, authorized: bool = False):
+    if not authorized or not 1 <= max_minutes <= 10 or not run_id.startswith("pfm-calibration-"):
+        raise ValueError("Require explicit credits-only approval, a pfm-calibration- run ID, and at most 10 active minutes")
+    calibrate.remote(run_id, max_minutes)
 
 
 @APP.function(timeout=MAX_SECONDS, **GPU_CONFIG)

@@ -25,7 +25,7 @@ VARIANTS = {
 
 def args_from_cli():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--profile", choices=("smoke", "full"), default="smoke")
+    p.add_argument("--profile", choices=("smoke", "calibration", "full"), default="smoke")
     p.add_argument("--output", type=Path, required=True)
     p.add_argument("--data-dir", type=Path, default=ROOT / "data")
     p.add_argument("--upstream", type=Path, default=Path(os.getenv("PFM_UPSTREAM", str(ROOT / ".upstream"))))
@@ -117,9 +117,19 @@ def main():
     if not 10 <= eval_count <= samples or eval_count % 10 or not 10 <= ref_count <= 8900 or ref_count % 10:
         raise ValueError("Evaluation counts must be balanced multiples of 10, bounded by available samples")
     smoke = a.profile == "smoke"
+    calibration = a.profile == "calibration"
+    if calibration and (a.resume or a.num_samples is not None or a.batch_size is not None or a.budget != "common"):
+        raise ValueError("Calibration requires fresh output and the fixed cap, sample and batch settings")
+    calibrator = None
+    if calibration:
+        from preconditioned_flow_matching import runtime as runtime_module
+        from calibration import Calibration
+        calibrator = Calibration(torch, mnist, runtime_module, profile)
+        calibrator.install()
     manifest = {
         "status": "running", "profile": a.profile, "upstream": revision, "provider": a.provider,
         "signature": signature, "runs": [], "variants": {},
+        "evidence_use": "engineering_only" if (smoke or calibration) else "candidate_not_verdict",
         "sources": {
             "paper": "https://arxiv.org/abs/2603.02337v5",
             "card": "https://neurips-2026-mlintern-repro-papers.static.hf.space/data/p/2603.02337.json",
@@ -127,7 +137,7 @@ def main():
             "code_commit": revision,
             "deviation": "Card revision predates the released MNIST training code.",
         },
-        "sample_counts": {"generated": samples, "independent_generated": eval_count, "independent_reference": ref_count},
+        "sample_counts": {"generated": samples, "independent_generated": 0 if calibration else eval_count, "independent_reference": 0 if calibration else ref_count},
         "environment": {
             "python": platform.python_version(), "platform": platform.platform(),
             "torch": torch.__version__, "torch_cuda": torch.version.cuda,
@@ -142,7 +152,11 @@ def main():
             "NF inverse's coupling-network evaluations are not ODE NFE; its latency remains in total.",
             "Independent scores are not authentication of unknown Table 1 metric definitions.",
             "Profile full runs one seed and pinned upstream training in one process, not the authors’ unspecified per-run DDP setup.",
-        ] + (["NON-EVIDENCE: reduced smoke with deterministic stratified subsets, one train epoch/tiny VAE, omitted perceptual loss and tiny sampler; never compare its scores to Table 1."] if smoke else []),
+        ] + ([
+            "NON-EVIDENCE: calibration uses real architectures and pinned training batch sizes but capped optimizer updates, capped validation and one FM cache batch. No independent quality scores are computed.",
+            "FM generator calibration repeats the single encoded batch. Never resume from these checkpoints or report extrapolated quality. Model+optimizer projections exclude startup, data I/O, EMA, validation, evaluation and checkpoint costs.",
+            "Inference calibration caps both ODE solves to 12 RK4 steps; timings are for that budget only."
+        ] if calibration else []) + (["NON-EVIDENCE: reduced smoke with deterministic stratified subsets, one train epoch/tiny VAE, omitted perceptual loss and tiny sampler; never compare its scores to Table 1."] if smoke else []),
     }
     if manifest_path.exists():
         before = json.loads(manifest_path.read_text())
@@ -256,6 +270,8 @@ def main():
             active = runtime.device
             pending.clear()
             components.clear()
+            if calibrator is not None:
+                calibrator.begin(row, runtime.device)
             try:
                 print(f"START {name}: {runtime.device}", flush=True)
                 yield True
@@ -263,8 +279,11 @@ def main():
                     row["sha256"] = digest(checkpoint)
                     row["artifact"] = str(checkpoint.relative_to(out))
                 row["status"] = "complete"
-            except BaseException:
+            except BaseException as exc:
                 row["status"] = "failed"
+                if calibration:
+                    row["error_type"] = type(exc).__name__
+                    row["cuda_oom"] = isinstance(exc, torch.OutOfMemoryError)
                 traceback.print_exc()
                 raise
             finally:
@@ -272,8 +291,20 @@ def main():
                     torch.cuda.synchronize(active)
                     for component, s, e in pending:
                         components[component] = components.get(component, 0.0) + s.elapsed_time(e) / 1000
+                if calibrator is not None:
+                    calibrator.finish(row)
                 row["wall_seconds"] = time.perf_counter() - started
                 row["component_seconds_nonadditive"] = dict(components)
+                if calibration and name == "fm_flow" and "fm_latent_cache_inclusive" in components and row["status"] == "complete":
+                    cache = row["capped_nontraining_loads"][0]
+                    measured = components["fm_latent_cache_inclusive"]
+                    row["fm_full_cache_projection"] = {
+                        "measured_seconds": measured,
+                        "measured_batches": cache["cap"],
+                        "pinned_full_batches": cache["available_batches"],
+                        "projected_seconds": measured * cache["available_batches"] / cache["cap"],
+                        "caveat": "Single batch (with cold start) times full batch count; independent of the optimizer time.",
+                    }
                 print(f"END {name}: {row['status']} ({row['wall_seconds']:.3f}s)", flush=True)
                 active = None
                 logging.getLogger().removeHandler(handler)
@@ -300,7 +331,7 @@ def main():
                 ))
 
     def point(tag, config, budget):
-        if smoke:
+        if smoke or calibration:
             return "rk4", profile["solver_steps"], profile["solver_steps"]
         sampler = profiles["inference"]
         if budget == "native":
@@ -353,6 +384,14 @@ def main():
                             timing = sample(cfg, runtime, vae_path, samples, batch, point_dir,
                                             solver, steps, inverse, a.sample_seed,
                                             warmups=1 if smoke else 2, repeats=2 if smoke else 5)
+                    if calibration:
+                        manifest["variants"][tag]["points"][budget] = {
+                            "timing": str((point_dir / "timing.json").relative_to(out)),
+                            "total_nfe": timing["total_nfe"],
+                            "evidence_use": "engineering_only",
+                        }
+                        write_json(manifest_path, manifest)
+                        continue
                     metrics = point_dir / "metrics.json"
                     with stage(f"{tag}_{budget}_evaluation", runtime, metrics, (point_dir / "images.npy", point_dir / "labels.npy")) as run:
                         if run:
