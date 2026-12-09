@@ -5,3 +5,5 @@ Review the [submission Space](submission/README.md), [Explainer](explainer/READM
 Reviewed, redacted Modal smoke and calibration logs are available in the [engineering evidence](submission/reproduction/engineering/README.md). No raw logs or agent transcripts are checked in. CPU logs remain outside this review branch. The trace dataset card is not a dataset link; nothing has been published to Hugging Face or submitted.
 
 [Ingest reviewed evidence](REVIEWED-LOG-INGESTION.md).
+
+A [no-cost Static Spaces fallback](static-fallback/README.md) is provided separately; it does not replace the Gradio drafts. Submission-form acceptance for a static reproduction Space is not verified.

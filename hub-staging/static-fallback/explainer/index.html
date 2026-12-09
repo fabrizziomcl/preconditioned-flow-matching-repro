@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latent MNIST: the price of preconditioning</title><link rel="stylesheet" href="style.css">
+<main>
+<header><p class="eyebrow">MNIST · Preconditioned Flow Matching</p><h1>Does changing coordinates help?</h1><p class="lede">Start from a digit generator. Spend the same number of parameters differently, then compare what that buys in image quality, coverage, and inference time.</p></header>
+<section><h2>Three equal-size approaches</h2><p>All use the same VAE. The enlarged baseline spends its budget on the generator. NF and FM spend some of it on a learned transform.</p><p class="flow"><span>Noise → generate</span><span>Invert transform if used</span><span>Decode latent → image</span></p></section>
+<section><h2>Published results</h2><p>Table 1 reference rows only. Lower FID and MMD are better; higher precision and recall are better. <a href="https://arxiv.org/html/2603.02337v5#S5.T1">Open the paper</a>.</p><div class="scroll"><table id="paper"></table></div></section>
+<section><h2>Explore observed runs</h2><p id="status" class="note">Choose a run.</p><div class="controls">
+<label>Run<select id="run"></select></label><label>Sampling budget<select id="budget"></select></label><label>Decoded grid<select id="variant"><option value="matched">Enlarged baseline</option><option value="nf">NF</option><option value="fm">FM</option></select></label>
+<label>Quality axis<select id="quality"><option value="fid">FID</option><option value="mmd_squared">MMD²</option><option value="precision">Precision</option><option value="recall">Recall</option></select></label></div>
+<h3>Decoded samples</h3><div id="image"></div><h3>Quality versus latency</h3><div id="chart"></div><div class="scroll"><table id="rows"></table></div></section>
+</main><script src="evidence-data.js"></script><script>
+"use strict";
+const D=window.pfmEvidence, by=id=>document.getElementById(id);
+const names={matched:"Enlarged baseline",nf:"Normalizing flow",fm:"Flow matching",small:"Small baseline"};
+const mk=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el};
+const sel=(list,vals,preferred)=>{list.replaceChildren();for(const x of vals){const o=mk("option",x);o.value=x;list.append(o)}if(vals.includes(preferred))list.value=preferred};
+function table(id,heads,rows){const t=by(id);t.replaceChildren();const h=mk("tr");heads.forEach(x=>h.append(mk("th",x)));t.append(h);for(const r of rows){const tr=mk("tr");for(const v of r)tr.append(mk("td",typeof v==="number"?v.toLocaleString(undefined,{maximumFractionDigits:5}):v??"—"));t.append(tr)}}
+function scatter(points,metric){
+ const root=by("chart");root.replaceChildren();
+ if(!points.length){root.append(mk("p","No paired quality and latency for this run."));return}
+ if(new Set(points.map(p=>p[3])).size!==1){root.append(mk("p","Chart withheld: benchmark conditions differ."));return}
+ const ns="http://www.w3.org/2000/svg", svg=document.createElementNS(ns,"svg");svg.setAttribute("viewBox","0 0 660 265");svg.setAttribute("aria-label","Diagnostic quality versus latency plot");
+ const draw=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text)e.textContent=text;svg.append(e)};
+ const maxX=Math.max(1,...points.map(p=>p[1]))*1.15;
+ let lo=Math.min(...points.map(p=>p[2])),hi=Math.max(...points.map(p=>p[2]));
+ const margin=(hi-lo)*.10 || Math.max(Math.abs(lo)*.1,.001);lo-=margin;hi+=margin;
+ draw("path",{d:"M85 24 V220 H635",stroke:"#506c81",fill:"none"});
+ draw("text",{x:4,y:20},metric);draw("text",{x:4,y:49},hi.toPrecision(3));draw("text",{x:4,y:216},lo.toPrecision(3));
+ draw("text",{x:245,y:248},"Median end-to-end milliseconds per batch");
+ points.forEach(([k,x,y],i)=>{const xx=85+550*x/maxX,yy=220-190*(y-lo)/(hi-lo);draw("circle",{cx:xx,cy:yy,r:7,fill:["#076d67","#38469e","#ad4b10"][i%3]});draw("text",{x:xx>480?xx-10:xx+10,y:yy-7,"text-anchor":xx>480?"end":"start"},names[k]||k)});
+ root.append(svg)
+}
+function show(){
+ const run=D.runs.find(r=>r.id===by("run").value);
+ if(!run){by("status").textContent="No observations are staged.";return}
+ by("status").textContent=run.id+" · "+run.profile+" · "+run.status+(run.profile==="calibration"?" · Engineering timing only: no quality scores.":run.profile==="smoke"?" · Diagnostic smoke: not Table 1 evidence.":" · See the submission report for scope and limitations.");
+ const budgets=[...new Set(Object.values(run.variants).flatMap(x=>Object.keys(x.points)))];
+ sel(by("budget"),budgets,by("budget").value||"common");
+ const budget=by("budget").value, variant=by("variant").value, metric=by("quality").value;
+ const data=[], points=[];
+ for(const [k,v] of Object.entries(run.variants)){
+  const p=v.points[budget];if(!p)continue;
+  const t=p.timing||{}, m=p.metrics?.metrics||{};
+  data.push([names[k]||k,v.parameters,m[metric],t.main_ms,t.inverse_ms,t.decode_ms,t.end_to_end_ms,t.main_nfe,t.inverse_nfe]);
+  if(Number.isFinite(m[metric])&&Number.isFinite(t.end_to_end_ms))points.push([k,t.end_to_end_ms,m[metric],JSON.stringify([t.gpu,t.device,t.batch_size,t.num_samples,t.warmups,t.end_to_end_repeats])]);
+ }
+ table("rows",["Variant","Parameters",metric,"Main ms","Inverse ms","Decode ms","End-to-end ms","Main NFEs","Inverse NFEs"],data);
+ const grid=run.variants[variant]?.points[budget]?.grid, target=by("image");target.replaceChildren();
+ if(grid){const image=mk("img");image.src=grid;image.alt="Decoded diagnostic digits: "+names[variant];target.append(image)}else target.append(mk("p","No decoded grid is available for this selection."));
+ scatter(points,metric)
+}
+if(D){
+ table("paper",["Core Table 1 variant","Params","FID","MMD ×10³","Precision","Recall"],Object.entries(D.reference.reported).map(([k,v])=>[names[k],v.params_rounded,v.fid,v.mmd_table_value,v.precision,v.recall]));
+ const first=D.runs.find(r=>Object.values(r.variants).some(v=>Object.values(v.points).some(p=>p.grid)));
+ sel(by("run"),D.runs.map(r=>r.id),first?.id);
+ for(const e of ["run","budget","variant","quality"])by(e).addEventListener("change",show);
+ show()
+}else by("status").textContent="Build the local package to load staged evidence.";
+</script></html>
