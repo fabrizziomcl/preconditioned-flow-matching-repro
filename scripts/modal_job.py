@@ -8,9 +8,17 @@ import sys
 import time
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+_SETUP_SCRIPT = ROOT / "env" / "setup.sh"
+if b"\r" in _SETUP_SCRIPT.read_bytes():
+    raise RuntimeError(
+        "env/setup.sh has CRLF line endings, which Linux Bash cannot run. "
+        "On Windows, use a fresh clone with git -c core.autocrlf=false clone "
+        "and verify git ls-files --eol env/setup.sh shows w/lf before trying again."
+    )
+
 import modal
 
-ROOT = Path(__file__).resolve().parents[1]
 REMOTE = Path("/opt/pfm")
 VOLUME_MOUNT = Path("/repro")
 GPU = "L4"
