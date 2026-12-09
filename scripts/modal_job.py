@@ -14,6 +14,7 @@ VOLUME_MOUNT = Path("/repro")
 GPU = "L4"
 MAX_SECONDS = 8 * 60 * 60
 APP = modal.App("pfm-table1-reproduction")
+PILOT_MAX_SECONDS = 15 * 60
 
 image = (
     modal.Image.debian_slim(python_version="3.12")
@@ -26,22 +27,14 @@ image = (
 artifacts = modal.Volume.from_name("pfm-table1-artifacts", create_if_missing=False)
 
 
-@APP.function(
-    image=image,
-    gpu=GPU,
-    cpu=4.0,
-    memory=16384,
-    timeout=MAX_SECONDS,
-    max_containers=1,
-    volumes={str(VOLUME_MOUNT): artifacts},
-)
-def reproduce(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool) -> None:
+def _run(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool, profile: str) -> None:
     import json
 
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,59}", run_id):
         raise ValueError("Use a simple, nonidentifying run ID")
     limit = max_minutes * 60
-    if not 60 <= limit <= MAX_SECONDS - 120:
+    ceiling = PILOT_MAX_SECONDS if profile == "smoke" else MAX_SECONDS
+    if not 60 <= limit <= ceiling - 120:
         raise ValueError("Wall-clock allowance must leave two minutes for shutdown and upload")
     out = VOLUME_MOUNT / "runs" / run_id
     if out.exists() and not resume:
@@ -50,18 +43,18 @@ def reproduce(run_id: str, seed: int, max_minutes: int, budget: str, resume: boo
     env = dict(os.environ, PFM_UPSTREAM="/tmp/pfm-upstream", PYTHONUNBUFFERED="1")
     start = time.monotonic()
     state = {"provider": "modal", "gpu_requested": GPU, "authorized_subprocess_minutes": max_minutes,
-             "seed": seed, "sampling_budget": budget, "status": "running"}
+             "seed": seed, "sampling_budget": budget, "status": "running", "profile": profile}
     statefile = out / "modal-wrapper.json"
     statefile.write_text(json.dumps(state, indent=2) + "\n")
     with (out / "modal-wrapper.log").open("a", buffering=1) as log:
         try:
-            subprocess.run(["bash", "env/setup.sh"], cwd=REMOTE, env=env, check=True,
+            subprocess.run(["bash", "env/setup.sh"], cwd=REMOTE, env=dict(env, PFM_SKIP_PIP="1"), check=True,
                            stdout=log, stderr=subprocess.STDOUT, timeout=limit)
             elapsed = time.monotonic() - start
             remaining = limit - elapsed
             if remaining <= 0:
                 raise TimeoutError("No runtime remains after setup")
-            cmd = [sys.executable, "scripts/run_experiment.py", "--profile", "full",
+            cmd = [sys.executable, "scripts/run_experiment.py", "--profile", profile,
                    "--device", "cuda", "--provider", "modal", "--output", str(out),
                    "--data-dir", str(VOLUME_MOUNT / "mnist"), "--seed", str(seed),
                    "--budget", budget, "--threads", "4"]
@@ -80,6 +73,27 @@ def reproduce(run_id: str, seed: int, max_minutes: int, budget: str, resume: boo
             state["elapsed_seconds_in_wrapper"] = time.monotonic() - start
             statefile.write_text(json.dumps(state, indent=2) + "\n")
             artifacts.commit()
+
+
+GPU_CONFIG = dict(image=image, gpu=GPU, cpu=4.0, memory=16384, max_containers=1,
+                  volumes={str(VOLUME_MOUNT): artifacts}, retries=0)
+
+
+@APP.function(timeout=PILOT_MAX_SECONDS, **GPU_CONFIG)
+def pilot(run_id: str, max_minutes: int) -> None:
+    _run(run_id, 0, max_minutes, "common", False, "smoke")
+
+
+@APP.function(timeout=MAX_SECONDS, **GPU_CONFIG)
+def reproduce(run_id: str, seed: int, max_minutes: int, budget: str, resume: bool) -> None:
+    _run(run_id, seed, max_minutes, budget, resume, "full")
+
+
+@APP.local_entrypoint()
+def smoke(run_id: str, max_minutes: int = 13, authorized: bool = False):
+    if not authorized or not 1 <= max_minutes <= 13:
+        raise ValueError("Require an approved credits-only pilot of up to 13 active minutes")
+    pilot.remote(run_id, max_minutes)
 
 
 @APP.local_entrypoint()
