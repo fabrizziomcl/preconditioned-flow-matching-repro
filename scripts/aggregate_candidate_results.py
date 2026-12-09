@@ -17,7 +17,20 @@ LOWER = {"fid", "mmd_squared"}
 TIMINGS = ("main_ms", "inverse_ms", "decode_ms", "end_to_end_ms", "samples_per_second")
 UPSTREAM = "3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6"
 LAUNCHER_REF = "f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5"
+RECOVERY_LAUNCHER_REF = "88d2d94388ff1383b2e89e9587cd046dc3732f76"
 RUNNER = "2adcb93d9f7e7d68d1b45200596eadc8b21b145bbd63bb3519c62b5dc2785701"
+RECOVERY_RUNNER = "7362379828a933853b7239f0a3763031c863946cf7ccf36d18cad26614c8fe14"
+APPROVED_RUNNERS = (RUNNER, RECOVERY_RUNNER)
+ORIGINAL_S0 = "pfm-candidate-20261209-s0"
+APPROVED_RESUME_S0 = "pfm-candidate-20261209-recovery-s0"
+ORIGINAL_S0_APP = "ap-V68p3kA9wiuMtW6TfOwnjd"
+ORIGINAL_S0_VAE_SECONDS = 4434.954698295
+ORIGINAL_S0_GROSS_USD = 1.32921594
+ORIGINAL_S0_CHECKPOINT_INDEX = 46
+ORIGINAL_S0_CHECKPOINTS = {
+    "last.pt": "16ef8a02452a85ef352e490776305d1b0aa9e0e2b1ee7ece1d25b24a792f3ca3",
+    "best.pt": "7e009a3f1f5b982764c9bea5fe22d93dfe387c9f86d39a9191b8d2693b432135",
+}
 CONFIG = "758ba0974f240f2bf981e612f10919bcd8dc60fb7ff8050079b40e8aa0368c17"
 WEIGHTS = "0cc3c7bd75056d25e46cba549dc184522069b81e9787eff6df84f397bd52a5ef"
 CAPS = {"vae_epochs": 100, "main_epochs": 250, "nf_steps": 15000, "fm_pre_epochs": 250}
@@ -27,7 +40,7 @@ BUDGETS = (60, 120, 240)
 DIGEST = re.compile(r"[0-9a-f]{64}")
 IDENT = re.compile(r"pfm-candidate-([a-zA-Z0-9_-]{1,39})-s([01])")
 STATES = {"unknown", "running", "complete", "sampled", "trained", "training_partial",
-          "failed", "stopped_time_limit"}
+          "failed", "interrupted", "stopped_time_limit"}
 MNIST_FILES = {"train-images-idx3-ubyte", "train-labels-idx1-ubyte",
                "t10k-images-idx3-ubyte", "t10k-labels-idx1-ubyte"}
 
@@ -166,7 +179,7 @@ def manifest_scope(manifest, seed, anchor):
     need(train.get("plan_version") == 2 and train.get("profile") == "candidate"
          and train.get("upstream") == UPSTREAM and train.get("seed") == seed
          and train.get("variants") == sorted(ARMS) and train.get("training_caps") == CAPS
-         and train.get("training_source_sha256") == RUNNER and train.get("profile_sha256") == CONFIG,
+         and train.get("training_source_sha256") in APPROVED_RUNNERS and train.get("profile_sha256") == CONFIG,
          "training-signature-or-source-mismatch")
     need(manifest.get("sample_counts") == {"generated": count, "independent_generated": count,
                                           "independent_reference": count}, "sample-count-mismatch")
@@ -181,6 +194,45 @@ def manifest_scope(manifest, seed, anchor):
          and variants[a].get("training_complete") is True for a in ARMS), "variant-capacity-mismatch")
     return {"mnist_sha256": mnist, "gpu": env["gpu"],
             "torch": env.get("torch"), "torch_cuda": env.get("torch_cuda")}
+
+
+def verified_lineage(root, wrapper, manifest, seed):
+    """Validate the only approved continuation against independently pinned provenance."""
+    source = manifest["training_signature"]["training_source_sha256"]
+    vae = stage_record(manifest, "shared_vae")
+    advertised = ("recovery" in wrapper,
+        "recovery_lineage" in manifest, "recovery_lineage" in vae)
+    if not any(advertised):
+        need(root.name != APPROVED_RESUME_S0, "approved-resume-is-missing-lineage")
+        need(source != RECOVERY_RUNNER or root.name != ORIGINAL_S0, "recovery-used-original-run-id")
+        return None
+    need(all(advertised) and source == RECOVERY_RUNNER and seed == 0 and root.name != ORIGINAL_S0,
+         "invalid-recovery-lineage-scope")
+    outer, inner = wrapper.get("recovery"), manifest.get("recovery_lineage")
+    need(isinstance(outer, dict) and set(outer) == {"source_run", "prior_vae_wall_seconds"}
+         and outer["source_run"] == ORIGINAL_S0
+         and finite(outer["prior_vae_wall_seconds"]) == ORIGINAL_S0_VAE_SECONDS,
+         "invalid-recovery-wrapper-source")
+    need(isinstance(inner, dict) and set(inner) == {"source_run", "source_training_runner_sha256",
+         "source_checkpoint_sha256", "from_epoch", "best_epoch", "original_vae_elapsed_seconds_including_replay"}
+         and vae.get("recovery_lineage") == inner and inner["source_run"] == ORIGINAL_S0
+         and inner["source_training_runner_sha256"] == RUNNER,
+         "recovery-manifest-source-disagrees")
+    need(type(inner["from_epoch"]) is int and inner["from_epoch"] == ORIGINAL_S0_CHECKPOINT_INDEX
+         and type(inner["best_epoch"]) is int and inner["best_epoch"] == ORIGINAL_S0_CHECKPOINT_INDEX
+         and finite(inner["original_vae_elapsed_seconds_including_replay"]) == ORIGINAL_S0_VAE_SECONDS,
+         "recovery-epoch-or-duration-mismatch")
+    digests = inner["source_checkpoint_sha256"]
+    need(isinstance(digests, dict) and set(digests) == {*ORIGINAL_S0_CHECKPOINTS, "metrics.csv"}
+         and all(digests[name] == value for name, value in ORIGINAL_S0_CHECKPOINTS.items())
+         and is_hash(digests["metrics.csv"]), "recovery-checkpoint-or-log-digest-mismatch")
+    return {"source_run": ORIGINAL_S0, "source_app_id": ORIGINAL_S0_APP,
+            "source_training_runner_sha256": RUNNER,
+            "source_checkpoint_sha256": dict(digests),
+            "resume_after_completed_vae_epochs": ORIGINAL_S0_CHECKPOINT_INDEX,
+            "original_vae_elapsed_seconds_including_replay": ORIGINAL_S0_VAE_SECONDS,
+            "original_app_posted_gross_usd": ORIGINAL_S0_GROSS_USD,
+            "original_app_cost_source": "Modal billing report --for today --json (2026-12-09 UTC)"}
 
 
 def check_sampling(root, manifest, arm, budget, paths, deps):
@@ -303,6 +355,8 @@ def inspect(root, entry, synthetic):
     need(anchor_ok, "anchor-not-complete")
     anchor, anchor_hash = read_json(root, "candidate-anchor-manifest.json")
     provenance = manifest_scope(anchor, seed, anchor=True)
+    source = anchor["training_signature"]["training_source_sha256"]
+    lineage = verified_lineage(root, wrapper, anchor, seed)
     paths, deps, costs = verify_training(root, anchor)
     result = {"seed": seed, "classification": "preliminary_anchor", "provenance": dict(provenance),
               "training_cost_by_stage": costs,
@@ -311,7 +365,12 @@ def inspect(root, entry, synthetic):
                                            if not clean_path(root, name).is_file()],
               "anchor": {}, "timing_only_sweep": {},
               "metadata_sha256": {"wrapper": wrapper_hash, "anchor_manifest": anchor_hash},
-              "omitted_payload": {}}
+              "omitted_payload": {}, "training_runner_sha256": source,
+              "expected_launcher_ref": RECOVERY_LAUNCHER_REF if source == RECOVERY_RUNNER else LAUNCHER_REF}
+    if lineage is not None:
+        costs["vae"]["previous_cancelled_attempt_wall_seconds"] = ORIGINAL_S0_VAE_SECONDS
+        costs["vae"]["combined_wall_seconds_including_replay"] = costs["vae"]["wall_seconds"] + ORIGINAL_S0_VAE_SECONDS
+        result["recovery_lineage"] = lineage
     score_provenance = None
     for arm in ARMS:
         timing, prefix, out, omitted = check_sampling(root, anchor, arm, "g7-anchor", paths, deps)
@@ -331,6 +390,10 @@ def inspect(root, entry, synthetic):
         latest, final_hash = read_json(root, "manifest.json")
         need(manifest_scope(latest, seed, anchor=False) == provenance,
              "anchor-and-sweep-provenance-disagree")
+        need(latest["training_signature"]["training_source_sha256"] == source
+             and latest.get("recovery_lineage") == anchor.get("recovery_lineage")
+             and verified_lineage(root, wrapper, latest, seed) == lineage,
+             "anchor-and-sweep-runner-or-lineage-disagrees")
         fp, fd, _ = verify_training(root, latest)
         need(fp == paths and fd == deps, "anchor-and-sweep-training-hashes-disagree")
         for b in BUDGETS:
@@ -404,6 +467,7 @@ def aggregate(candidates, diagnostics=(), *, preliminary=False, synthetic=False)
     approved_pair = len(candidates) == 2 and [run["seed"] for run in complete] == list(SEEDS)
     if approved_pair:
         approved_pair = (complete[0]["provenance"] == complete[1]["provenance"]
+                         and complete[0]["training_runner_sha256"] == complete[1]["training_runner_sha256"]
                          and all(complete[0]["checkpoint_sha256"][phase] != complete[1]["checkpoint_sha256"][phase]
                                  for phase in complete[0]["checkpoint_sha256"]))
         if not approved_pair:
@@ -416,6 +480,8 @@ def aggregate(candidates, diagnostics=(), *, preliminary=False, synthetic=False)
         "scope_complete_verified": approved_pair and not synthetic,
         "scope": {
             "candidate_launcher_ref": LAUNCHER_REF, "upstream_commit": UPSTREAM, "expected_training_seeds": list(SEEDS),
+            "recovery_launcher_ref": RECOVERY_LAUNCHER_REF,
+            "approved_training_runner_sha256": list(APPROVED_RUNNERS),
             "modes": {"g7_anchor_n": 3000, "timing_only_n": 130, "matched_total_ode_nfe": list(BUDGETS)},
             "training_caps": CAPS, "sample_seed": 42, "parameters": PARAMS,
         },
@@ -484,6 +550,17 @@ def markdown(result):
                   "", "| Stage | Seconds |", "|---|---:|"]
         for stage, data in run["training_cost_by_stage"].items():
             lines.append(f"| {stage} | {data['wall_seconds']:.3f} |")
+        if "recovery_lineage" in run:
+            recovery, vae = run["recovery_lineage"], run["training_cost_by_stage"]["vae"]
+            lines += [
+                "", f"Seed 0 resumed from the verified checkpoint after "
+                f"{recovery['resume_after_completed_vae_epochs']} completed VAE epochs. The earlier cancelled "
+                f"VAE stage took {vae['previous_cancelled_attempt_wall_seconds']:.3f} s; combined VAE stage wall "
+                f"time was {vae['combined_wall_seconds_including_replay']:.3f} s, including replay. "
+                f"These are not inference timings. Modal posted US${recovery['original_app_posted_gross_usd']:.6f} gross "
+                "for the entire original cancelled attempt; that amount is not a phase-only charge or an out-of-pocket charge.",
+                "The checkpoint records the training state; bitwise equivalence across GPU containers was not established.",
+            ]
     if result["paired_seed_deltas"]:
         lines += ["", "## Paired deltas (learned minus enlarged baseline)", "",
                   "Observed range is not a confidence interval; n=2.", "",
