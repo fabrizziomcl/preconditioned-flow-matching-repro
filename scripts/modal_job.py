@@ -161,6 +161,8 @@ def main(run_id: str, max_minutes: int, authorized: bool = False, seed: int = 0,
 # rather than relying on max_containers (which is scoped to an app/function).
 CANDIDATE_TIMEOUT_S = 16 * 60 * 60
 CANDIDATE_SHUTDOWN_RESERVE_S = 120
+CANDIDATE_CHECKPOINT_COMMIT_INTERVAL_S = 300
+ORIGINAL_SEED0_RUN = "pfm-candidate-20261209-s0"
 CANDIDATE_SAMPLE_SEED = 42  # Pair the generated noise/labels and references across both training seeds.
 CANDIDATE_LEASE_NAME = "pfm-table1-candidate-lease"
 CANDIDATE_LEASE_KEY = "pfm-table1-candidate-active"
@@ -182,7 +184,7 @@ def _validate_candidate_identity(run_id: str, seed: int) -> None:
         raise ValueError("Use a new pfm-candidate-…-s0 or -s1 run ID matching paired seed 0 or 1")
 
 
-def _candidate_command(out: Path, seed: int, index: int, row: tuple) -> list[str]:
+def _candidate_command(out: Path, seed: int, index: int, row: tuple, recover_original_s0: bool = False) -> list[str]:
     stage, phase, budget, _, count = row
     cmd = [
         sys.executable, "scripts/run_experiment.py", "--profile", "candidate",
@@ -199,6 +201,8 @@ def _candidate_command(out: Path, seed: int, index: int, row: tuple) -> list[str
         cmd.extend(("--train-stages", stage))
     if index > 0:
         cmd.append("--resume")  # across completed chunks of this invocation only; no automatic retries.
+    if index == 0 and recover_original_s0:
+        cmd.append("--recover-original-s0")
     return cmd
 
 
@@ -240,12 +244,24 @@ def _holds_lease(current: object, run_id: str, seed: int, token: str) -> bool:
             and current.get("token") == token)
 
 
-def _candidate_child(cmd, log, env, timeout):
+def _candidate_child(cmd, log, env, timeout, *, periodic_commit=None):
     """Keep all child work in one process group and stop it at the stage cutoff."""
     with subprocess.Popen(cmd, cwd=REMOTE, env=env, stdout=log,
                           stderr=subprocess.STDOUT, start_new_session=True) as child:
         try:
-            rc = child.wait(timeout=timeout)
+            cutoff = time.monotonic() + timeout
+            while True:
+                remaining = cutoff - time.monotonic()
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(cmd, timeout)
+                wait = min(remaining, CANDIDATE_CHECKPOINT_COMMIT_INTERVAL_S) if periodic_commit else remaining
+                try:
+                    rc = child.wait(timeout=wait)
+                    break
+                except subprocess.TimeoutExpired:
+                    if not periodic_commit or remaining <= wait:
+                        raise
+                    periodic_commit()
             if rc:
                 raise subprocess.CalledProcessError(rc, cmd)
         except BaseException:
@@ -264,13 +280,19 @@ def _candidate_state(path: Path, record: dict) -> None:
     partial.replace(path)
 
 
+def _candidate_recovery_guard(run_id: str, seed: int, recover_original_s0: bool) -> None:
+    if recover_original_s0 and (seed != 0 or run_id == ORIGINAL_SEED0_RUN):
+        raise ValueError("Original VAE recovery requires a new seed-0 run ID")
+
+
 @APP.function(
     image=image, gpu=GPU, cpu=(4.0, 4.0), memory=(16384, 16384),
     max_containers=1, retries=0, timeout=CANDIDATE_TIMEOUT_S,
     volumes={VOLUME_MOUNT.as_posix(): artifacts},
 )
-def candidate_gpu(run_id: str, seed: int, token: str) -> None:
+def candidate_gpu(run_id: str, seed: int, token: str, recover_original_s0: bool = False) -> None:
     _validate_candidate_identity(run_id, seed)
+    _candidate_recovery_guard(run_id, seed, recover_original_s0)
     lease = _lease(allow_create=False)
     if not _holds_lease(lease.get(CANDIDATE_LEASE_KEY), run_id, seed, token):
         raise RuntimeError("Candidate launch has no matching authorized workspace lease")
@@ -290,6 +312,16 @@ def candidate_gpu(run_id: str, seed: int, token: str) -> None:
     env = dict(os.environ, PFM_UPSTREAM="/tmp/pfm-upstream", PYTHONUNBUFFERED="1")
     completed_record_commit = False
     try:
+        prior_vae_s = 0.0
+        if recover_original_s0:
+            original = out.parent / ORIGINAL_SEED0_RUN
+            prior = json.loads((original / "candidate-wrapper.json").read_text(encoding="utf-8"))
+            prior_vae_s = float(prior["stages"][0]["wall_seconds"])
+            if prior.get("seed") != seed or prior["stages"][0].get("stage") != "vae" or not 0 < prior_vae_s < CANDIDATE_PLAN[0][3] * 60:
+                raise RuntimeError("Invalid original wrapper timing for the recovery budget")
+            state["recovery"] = {"source_run": ORIGINAL_SEED0_RUN, "prior_vae_wall_seconds": prior_vae_s}
+            # Subtract paid work from both the first-stage and whole-run limits.
+            deadline -= prior_vae_s
         _candidate_state(state_path, state)
         artifacts.commit()
         with (records_dir / "setup.log").open("x", encoding="utf-8", buffering=1) as log:
@@ -312,13 +344,17 @@ def candidate_gpu(run_id: str, seed: int, token: str) -> None:
             try:
                 _candidate_state(state_path, state)
                 artifacts.commit()
-                remaining = min(minutes * 60 - (time.monotonic() - phase_start), deadline - time.monotonic())
+                stage_allowance = minutes * 60 - (prior_vae_s if index == 0 else 0.0)
+                remaining = min(stage_allowance - (time.monotonic() - phase_start), deadline - time.monotonic())
                 if remaining <= 0:
                     raise TimeoutError("No time remains before the authorized cutoff")
                 stage_record["subprocess_timeout_s"] = remaining
                 print(f"CANDIDATE {stage}: started", flush=True)
                 with (out / stage_record["log"]).open("x", encoding="utf-8", buffering=1) as log:
-                    _candidate_child(_candidate_command(out, seed, index, row), log, env, remaining)
+                    _candidate_child(
+                        _candidate_command(out, seed, index, row, recover_original_s0), log, env, remaining,
+                        periodic_commit=artifacts.commit if phase == "train" else None,
+                    )
                 if stage == "anchor-metrics":
                     anchor = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
                     _candidate_verify_anchor(
@@ -335,6 +371,9 @@ def candidate_gpu(run_id: str, seed: int, token: str) -> None:
             except Exception as exc:
                 stage_record.update(status="failed", error_type=type(exc).__name__)
                 raise
+            except BaseException as exc:
+                stage_record.update(status="interrupted", error_type=type(exc).__name__)
+                raise
             finally:
                 stage_record["wall_seconds"] = time.monotonic() - phase_start
                 _candidate_state(state_path, state)
@@ -345,6 +384,9 @@ def candidate_gpu(run_id: str, seed: int, token: str) -> None:
         raise
     except Exception as exc:
         state.update(status="failed", error_type=type(exc).__name__)
+        raise
+    except BaseException as exc:
+        state.update(status="interrupted", error_type=type(exc).__name__)
         raise
     finally:
         state["elapsed_seconds_in_wrapper"] = time.monotonic() - start
@@ -358,10 +400,11 @@ def candidate_gpu(run_id: str, seed: int, token: str) -> None:
 
 
 @APP.local_entrypoint()
-def candidate(run_id: str, seed: int, authorized: bool = False):
+def candidate(run_id: str, seed: int, authorized: bool = False, recover_original_s0: bool = False):
     if not authorized:
         raise RuntimeError("Require separate explicit authorization for this bounded candidate seed")
     _validate_candidate_identity(run_id, seed)
+    _candidate_recovery_guard(run_id, seed, recover_original_s0)
     _validate_shell_script(ROOT / "env" / "setup.sh")
     token = uuid.uuid4().hex
     lease = _lease(allow_create=True)
@@ -373,4 +416,5 @@ def candidate(run_id: str, seed: int, authorized: bool = False):
     # On transport error, leave the lease intact: the call may have been accepted.
     # Use the CLI's --detach flag for this entrypoint so a client disconnect does
     # not stop work. A disconnected terminal is not permission to replay.
-    candidate_gpu.remote(run_id, seed, token)
+    call = candidate_gpu.spawn(run_id, seed, token, recover_original_s0)
+    print(f"CANDIDATE external function-call ID: {call.object_id}", flush=True)
