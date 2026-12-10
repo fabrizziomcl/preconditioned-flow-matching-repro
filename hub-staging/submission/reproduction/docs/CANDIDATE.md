@@ -1,6 +1,6 @@
 # Frozen bounded MNIST comparison
 
-**Planned; candidate results are not staged.** The author's exact enlarged control and metric definitions are not available. The reconstructed enlarged unpreconditioned control (3,372,427 active parameters) is compared with NF (3,374,401) and FM (3,372,390). Official train and test latents enter generator training; the shared 64-dimensional VAE fits train and selects on official test. The official-test reference is not held out. Independent metrics do not establish numerical parity with Table 1.
+**Completed for both bounded seeds; results are staged separately.** See the [verified report](../evidence/table1/REPORT.md). The author's exact enlarged control and metric definitions are not available. The reconstructed enlarged unpreconditioned control (3,372,427 active parameters) is compared with NF (3,374,401) and FM (3,372,390). Official train and test latents enter generator training; the shared 64-dimensional VAE fits train and selects on official test. The official-test reference is not held out. Independent metrics do not establish numerical parity with Table 1.
 
 | Setting | Frozen value |
 | --- | --- |
@@ -40,4 +40,4 @@ for seed in 0 1; do
 done
 ~~~
 
-The optional provider launcher enforces the time caps separately and is not shipped in either Space. Never score the 130-image timing sweep. Report primary-anchor quality versus its measured cost separately from the timing-only curve. Mark incomplete runs as incomplete and never fill absent evidence from the paper or pilot.
+The optional Modal launcher is bundled under `scripts/modal_job.py` and enforces the time caps separately; neither Space app invokes it. Never score the 130-image timing sweep. Report primary-anchor quality versus its measured cost separately from the timing-only curve. Mark incomplete runs as incomplete and never fill absent evidence from the paper or pilot.

@@ -1,36 +1,26 @@
 # Private release checklist
 
-This checklist is not permission to publish or submit. Official cutoff: **2026-12-13 23:59 AoE (2026-12-14 06:59 Lima)**. [Rules](https://huggingface.co/Neurips-2026-MLIntern-Repro) · [Organizer's optional reproducibility recommendations](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/README/discussions/11).
+This checklist is not permission to publish or submit. Official cutoff: **2026-12-13 23:59 AoE (2026-12-14 06:59 Lima)**. [Official rules](https://huggingface.co/Neurips-2026-MLIntern-Repro) · [Submission form](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-submission-form).
 
-| Submission field | Working value |
+| Submission field | Current evidence / next action |
 | --- | --- |
 | Paper | 2603.02337, v5, Table 1 latent MNIST |
-| Main public Space | Unpublished. Use the `submission/` staging tree. |
-| Verdict | **Inconclusive, preliminary**. The verified diagnostic runs do not establish or refute the scientific claim. Reassess if further results arrive. |
-| Agent | OpenAI Codex / ChatGPT Dot; disclose any other agent actually used. |
-| Public trace dataset | **Pending** approval, acceptance of the partial visible-session excerpt or a native project-specific export, and a live URL. Use the dataset staging card and offline sanitizer; a summary or training log is not a session trace. |
-| Award | Explainer. Its required live URL is pending publication. |
-| Ran on Modal | Yes for a reduced L4 diagnostic; do not describe it as the full comparison. Confirm how to represent this in the form if only diagnostic evidence is submitted. |
-| Teammates | None supplied. Confirm before submission; do not guess. |
-| Personal takeaway | **Participant writes this.** |
-| Explainer personal README note | **Participant writes this.** |
+| Reproduction Space | Private [staging tree](submission/README.md); live URL pending approval |
+| Verdict | **Inconclusive** under the bounded independent two-seed protocol. [Verified report](submission/reproduction/evidence/table1/REPORT.md) |
+| Agent | Declare the actual agents used. Do not claim Hugging Face ML Intern usage without supporting evidence. |
+| Agent trace | No native project export verified and no public dataset URL. A partial visible-session excerpt is available for private review only; its eligibility is unconfirmed. See the [trace staging card](trace_dataset/README.md). |
+| Build award | **Explainer** (official award: **Best explainer**). [Staged app](explainer/README.md); live URL pending. |
+| Ran on Modal | Yes. Both scientific seeds ran on one NVIDIA L4 each, sequentially. |
+| Teammates | None verified. Confirm whether anyone should be listed. |
+| Explainer README personal note / form takeaway | Fabrizzio writes both. |
 
-## Evidence gates
+## Evidence and release gates
 
-- [x] Keep the paper figures separate from observed measurements.
-- [x] Build the public-release file tree locally without publishing.
-- [x] Cite exact source revision; include the single-command runner, configs, dependencies, and scope notices.
-- [x] Stage actual CPU diagnostic sample grids (logs excluded here); stage the available Modal L4 diagnostic manifests, measurements, and benchmark settings separately.
-- [x] Recovered and redacted all recorded Modal smoke/R3 stage logs, R1 wrapper, and R2 provider lifecycle. R1 and R2 had no experiment stage logs. Modal decoded grids and research-scale scores are not staged.
-- [ ] Recheck all private working files and the staged tree for secrets, credentials, private names, links, and material unrelated to the reproduction. Tool redaction is not a substitute for manual review.
-- [ ] Review the separately held partial STS file or obtain a native export. Confirm eligibility, obtain publication approval, and link the live Hub dataset.
-- [ ] Confirm signed-in submission-form access, both live Space links, trace rendering, and category before submission.
-- [ ] Fill the participant's two personal sections; get explicit approval before publishing or submitting.
-
-## Re-stage later
-
-See [reviewed evidence ingestion](REVIEWED-LOG-INGESTION.md). No trace or raw log files are checked in. Approved redacted Modal logs are staged separately from numerical results.
-
-## Frozen candidate scope
-
-[Exact runner and CLI settings](submission/reproduction/docs/CANDIDATE.md) mirror candidate f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5 and its approved scope. Candidate results and logs are not staged. All 17 CPU diagnostic logs passed a second review and are staged separately. No agent transcript, paid-launch control, or live Hub URL is staged.
+- [x] Both scientific seeds staged with independent decoded-image metrics, paper reference values, decoded grids, solver timings and a bounded-protocol verdict.
+- [x] Candidate commands, exact executed code revision, upstream pin and provider setup documented.
+- [x] Staged 76 redacted durable wrapper/stage logs: 36 per completed seed and four from the cancelled attempt. Earlier engineering logs remain separate. The earlier cancellation's provider control-plane events are not included.
+- [x] Verified both apps locally with Python 3.11 and Gradio 5.49.1; both responded over HTTP and the Explainer rendered its initial scientific selection and passed both seeds at the anchor and all three equal-NFE points. This does not verify a live Hub build. See [the local test](review-tools/check_spaces.py).
+- [ ] Verify a project-specific native agent export, review for sensitive or unrelated content, and verify the dataset link. Do not pass a summary or training log off as an agent trace.
+- [ ] Finish release privacy review and record the owner-written Explainer note.
+- [ ] Obtain explicit approval before public publication; verify both live Spaces and trace dataset after approval.
+- [ ] Get the owner's personal takeaway and separate submission approval; verify the receipt from the official form.

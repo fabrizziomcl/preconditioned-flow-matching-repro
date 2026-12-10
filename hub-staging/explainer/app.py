@@ -36,6 +36,14 @@ def choices(root=ROOT):
     return sorted(p.parent.name for p in root.glob("*/manifest.json") if obj(p))
 
 
+def available_budgets(run, root=ROOT):
+    if run not in choices(root):
+        return []
+    variants = obj(root / run / "manifest.json").get("variants", {})
+    codes = {code for variant in variants.values() for code in variant.get("points", {})}
+    return [code for code in BUDGETS if code in codes] or ["common"]
+
+
 def number(x):
     if isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x):
         return x
@@ -49,7 +57,7 @@ def evidence_path(directory, rel, fallback):
     return candidate if candidate.is_relative_to(directory.resolve()) else directory / ".invalid"
 
 
-def show_run(run, variant, metric, budget="common", root=ROOT):
+def show_run(run, variant, metric, budget="g7-anchor", root=ROOT):
     if run not in choices(root):
         return "No run evidence is staged yet.", None, [], [], ""
     directory = root / run
@@ -58,6 +66,8 @@ def show_run(run, variant, metric, budget="common", root=ROOT):
     status = str(man.get("status", "unknown"))
     label = f"Profile: `{stage}` · Run status: `{status}`"
     research = stage == "candidate" and status == "complete"
+    if budget not in available_budgets(run, root):
+        return label + "\n\nSelect an available sampling comparison for this run.", None, [], [], ""
     if research and budget.startswith("total-nfe-"):
         label += "\n\nTiming only: no quality metrics were computed at this budget."
     elif research:
@@ -144,32 +154,42 @@ def build():
         gr.Markdown("""# Latent MNIST: the price of preconditioning
 ### Does changing coordinates help at the same parameter count?
 All three core models have the same parameter budget. The baseline spends it on a larger generator. NF and FM spend part of it on a reversible transform; generation in the transformed space is followed by inversion and VAE decoding.""")
-        with gr.Tab("Paper reference"):
-            gr.Markdown("**Published results only.** [Table 1, v5](https://arxiv.org/html/2603.02337v5#S5.T1). Lower is better for FID/MMD; higher is better for precision/recall. The paper's reference table does not provide measured latency.")
-            gr.Dataframe(value=PAPER, headers=["Variant", "Parameters", "FID ↓", "MMD ×10³ ↓", "Precision ↑", "Recall ↑"], interactive=False)
-        with gr.Tab("Run evidence"):
-            with gr.Row():
-                run = gr.Dropdown(runs, value=initial, label="Staged run")
-                variant = gr.Dropdown([(v, k) for k, v in VARIANTS.items()], value="matched", label="Decoded sample grid")
-                metric = gr.Dropdown(list(METRICS), value="FID", label="Metric on chart")
-                budget = gr.Dropdown(BUDGETS, value=("g7-anchor" if grid_runs else "common"), label="Sampling comparison")
-            status = gr.Markdown()
-            with gr.Row():
-                image = gr.Image(label="Decoded MNIST digits", interactive=False)
-                plot = gr.HTML()
-            quality = gr.Dataframe(headers=["Variant", "Parameters", *METRICS], label="Independent metrics", interactive=False)
-            timing = gr.Dataframe(headers=["Variant", *TIMINGS], label="Timing and function evaluations", interactive=False)
-            args = [run, variant, metric, budget]
-            outputs = [status, image, quality, timing, plot]
-            for component in args:
-                component.change(show_run, args, outputs)
-            demo.load(show_run, args, outputs)
-        with gr.Tab("How it works"):
-            gr.Markdown("""1. **Encode digits.** One shared VAE maps 28×28 MNIST images into 64-dimensional latents.
-2. **Change coordinates.** NF and FM learn reversible maps. The large baseline keeps the original space.
-3. **Generate and invert.** Sample in the generator's coordinates, reverse the transform if present, and decode with the same VAE.
+        with gr.Tabs(selected="run"):
+            with gr.Tab("Paper reference", id="paper"):
+                gr.Markdown("**Published results only.** [Table 1, v5](https://arxiv.org/html/2603.02337v5#S5.T1). Lower is better for FID/MMD; higher is better for precision/recall. The paper's reference table does not provide measured latency.")
+                gr.Dataframe(value=PAPER, headers=["Variant", "Parameters", "FID ↓", "MMD ×10³ ↓", "Precision ↑", "Recall ↑"], interactive=False)
+            with gr.Tab("Run evidence", id="run"):
+                with gr.Row():
+                    run = gr.Dropdown(runs, value=initial, label="Staged run")
+                    variant = gr.Dropdown([(v, k) for k, v in VARIANTS.items()], value="matched", label="Decoded sample grid")
+                    metric = gr.Dropdown(list(METRICS), value="FID", label="Metric on chart")
+                    budgets = available_budgets(initial)
+                    budget = gr.Dropdown(budgets, value=budgets[0] if budgets else None, label="Sampling comparison")
+                status = gr.Markdown()
+                with gr.Row():
+                    image = gr.Image(label="Decoded MNIST digits", interactive=False)
+                    plot = gr.HTML()
+                quality = gr.Dataframe(headers=["Variant", "Parameters", *METRICS], label="Independent metrics", interactive=False)
+                timing = gr.Dataframe(headers=["Variant", *TIMINGS], label="Timing and function evaluations", interactive=False)
+                args = [run, variant, metric, budget]
+                outputs = [status, image, quality, timing, plot]
+                def change_run(selected, selected_variant, selected_metric, previous_budget):
+                    options = available_budgets(selected)
+                    selected_budget = previous_budget if previous_budget in options else (options[0] if options else None)
+                    data = show_run(selected, selected_variant, selected_metric, selected_budget)
+                    return gr.update(choices=options, value=selected_budget), *data
 
-**Same parameters, different cost.** A learned inverse can take extra time; a direct NF inverse still costs time even without ODE evaluations. Compare latency only across runs with matched hardware, batch size, and benchmark conditions.""")
+                run.change(change_run, args, [budget, *outputs])
+                budget.change(show_run, args, outputs, api_name="show_run")
+                for component in [variant, metric]:
+                    component.change(show_run, args, outputs, api_name=False)
+                demo.load(show_run, args, outputs, api_name=False)
+            with gr.Tab("How it works", id="method"):
+                gr.Markdown("""1. **Encode digits.** One shared VAE maps 28×28 MNIST images into 64-dimensional latents.
+    2. **Change coordinates.** NF and FM learn reversible maps. The large baseline keeps the original space.
+    3. **Generate and invert.** Sample in the generator's coordinates, reverse the transform if present, and decode with the same VAE.
+
+    **Same parameters, different cost.** A learned inverse can take extra time; a direct NF inverse still costs time even without ODE evaluations. Compare latency only across runs with matched hardware, batch size, and benchmark conditions.""")
     return demo
 
 

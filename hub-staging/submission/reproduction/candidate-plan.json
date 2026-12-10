@@ -1,7 +1,7 @@
 {
-  "status": "planned; candidate results not staged",
+  "status": "two bounded seeds completed; verified independent results staged",
   "evidence_class": "bounded independent comparison, not exact Table 1 reproduction",
-  "candidate_source_revision": "f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5",
+  "candidate_source_revision": "88d2d94388ff1383b2e89e9587cd046dc3732f76",
   "upstream_revision": "3ab9852d5f4db4f7ed1321dd0d370d3ef75abcc6",
   "training_seeds": [
     0,

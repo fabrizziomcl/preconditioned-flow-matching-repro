@@ -20,18 +20,14 @@ pinned: false
 | --- | --- |
 | Runnable experiment and exact dependency versions | `reproduction/` |
 | Commands, dataset and metrics settings | `reproduction/README.md` and the run manifests |
-| Reference numbers and actual paper-protocol versus independent results | `evidence.json`, `reproduction/runs/` |
-| Successful and failed logs, scrubbed of sensitive data | `reproduction/runs/` |
+| Published reference and independent decoded-image measurements | [results.json](results.json), [verified report](reproduction/evidence/table1/REPORT.md) |
+| Successful and failed logs, scrubbed of sensitive data | `reproduction/runs/` and `reproduction/engineering/` |
 | Evidence-backed verdict with caveats | `evidence.json` |
 | Scrubbed agent trace in a Hub dataset | Hub dataset link in `evidence.json` |
 | Build entry | Explainer Space link in `evidence.json` |
 
 Copy only approved files into the staging tree before publication. Do not copy private repository metadata, tokens, absolute home paths, unreviewed logs, sample fixtures, or blank files presented as run evidence. The dashboard does not train a model or submit the form.
 
-## Personal note
+## Candidate setup and interpretation
 
-<!-- Written by the participant before publication. -->
-
-## Candidate setup
-
-See the [explicit frozen caps and CLI](reproduction/docs/CANDIDATE.md). The science runner is pinned to f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5. A separately authorized runtime is required for data collection; this app does not launch anything. No candidate result is staged.
+Use the [documented single invocation per seed](reproduction/README.md) with the [exact frozen caps and CLI](reproduction/docs/CANDIDATE.md). The executed code revision is `88d2d94388ff1383b2e89e9587cd046dc3732f76`. Both independent seeds completed; the verdict is **inconclusive**. Paper protocol metrics are reference values, not reproduced numbers. This app never launches compute.
