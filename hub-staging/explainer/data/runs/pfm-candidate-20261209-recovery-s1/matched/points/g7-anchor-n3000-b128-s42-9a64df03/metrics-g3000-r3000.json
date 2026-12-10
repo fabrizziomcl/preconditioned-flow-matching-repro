@@ -1,0 +1,86 @@
+{
+  "protocol": "independent/inception-v3-imagenet",
+  "paper_protocol": false,
+  "paper_comparability": "Independent extractor/settings; compare variant rankings, not numerical equality with Table 1. Upstream training can include MNIST test, so these are reference images, not necessarily held out.",
+  "metrics": {
+    "fid": 15.34249448534382,
+    "mmd_squared": 0.010860074721095181,
+    "precision": 0.744,
+    "recall": 0.3496666666666667
+  },
+  "extractor": {
+    "name": "torchvision Inception-v3 avgpool (pre-classifier)",
+    "weights": "IMAGENET1K_V1",
+    "weights_url": "https://download.pytorch.org/models/inception_v3_google-0cc3c7bd.pth",
+    "weights_sha256": "0cc3c7bd75056d25e46cba549dc184522069b81e9787eff6df84f397bd52a5ef",
+    "dimensions": 2048,
+    "decode_input": "28x28 grayscale [0,1] replicated into RGB",
+    "preprocess": "ImageClassification(\n    crop_size=[299]\n    resize_size=[342]\n    mean=[0.485, 0.456, 0.406]\n    std=[0.229, 0.224, 0.225]\n    interpolation=InterpolationMode.BILINEAR\n)",
+    "execution_device": "cuda:0",
+    "versions": {
+      "torch": "2.8.0+cu128",
+      "torchvision": "0.23.0+cu128"
+    }
+  },
+  "reference_split": "torchvision MNIST test",
+  "reference_population": 10000,
+  "generated_population": 3000,
+  "n_reference": 3000,
+  "n_generated": 3000,
+  "evaluation_seed": 42,
+  "reference_selection": "balanced by digit",
+  "generated_selection": "balanced by conditioning label",
+  "generated_conditioning_histogram": {
+    "9": 300,
+    "5": 300,
+    "6": 300,
+    "8": 300,
+    "1": 300,
+    "7": 300,
+    "3": 300,
+    "0": 300,
+    "2": 300,
+    "4": 300
+  },
+  "reference_conditioning_histogram": {
+    "0": 300,
+    "9": 300,
+    "4": 300,
+    "7": 300,
+    "2": 300,
+    "5": 300,
+    "3": 300,
+    "8": 300,
+    "6": 300,
+    "1": 300
+  },
+  "reference_indices_sha256": "cc9444d54d671de78a81c2b23d231251ec83bfd585d7e5c51478913b71f9c9b0",
+  "generated_indices_sha256": "0b0c35478a065e88da97cdcdc013c7fbabaa3ddcc609db7b66f188fc20752832",
+  "reference_pixels_sha256": "f7c553f04936ab6110ede0046c44f06430a46eda28cc8a427328dfeaa603b20d",
+  "generated_pixels_sha256": "02c0561757d413c9cc2db93bc93f75e506f25d2a7c7bbdbaaeb9546195d33ab4",
+  "fid_settings": {
+    "covariance_ddof": 1,
+    "precision": "float64",
+    "finite_sample_correction": false
+  },
+  "mmd_settings": {
+    "estimator": "unbiased MMD-squared U statistic (can be negative)",
+    "kernel": "single Gaussian RBF",
+    "bandwidth_sigma": 14.66555320587812,
+    "bandwidth_rule": "median nonzero reference-only Euclidean distance, deterministic 16384 sampled pairs",
+    "reported_scaling": 1
+  },
+  "pr_settings": {
+    "method": "Kynkäänniemi et al. (2019)",
+    "radii": "exact Euclidean kNN, excluding self",
+    "k": 3
+  },
+  "timing_s": {
+    "feature_pipeline": 16.488559219003946,
+    "total_metrics": 21.483237626001937
+  },
+  "versions": {
+    "python": "3.12.10",
+    "numpy": "2.2.6"
+  }
+}

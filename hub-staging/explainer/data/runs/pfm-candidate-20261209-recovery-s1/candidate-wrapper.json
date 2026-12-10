@@ -1,0 +1,102 @@
+{
+  "profile": "candidate",
+  "status": "complete",
+  "seed": 1,
+  "provider": "modal",
+  "requested_gpu": "L4",
+  "cpu_request_and_limit": 4,
+  "memory_request_and_limit_mib": 16384,
+  "started_utc_epoch": 1796836785.0173068,
+  "provider_hard_timeout_s": 57600,
+  "stages": [
+    {
+      "stage": "vae",
+      "phase": "train",
+      "budget": "g7-anchor",
+      "sample_count": 0,
+      "stage_cap_seconds": 16200,
+      "status": "complete",
+      "log": "candidate-stage-stdout/00-vae.log",
+      "subprocess_timeout_s": 16198.191216498,
+      "wall_seconds": 9367.876161957
+    },
+    {
+      "stage": "matched",
+      "phase": "train",
+      "budget": "g7-anchor",
+      "sample_count": 0,
+      "stage_cap_seconds": 7200,
+      "status": "complete",
+      "log": "candidate-stage-stdout/01-matched.log",
+      "subprocess_timeout_s": 7198.13831077,
+      "wall_seconds": 5600.752430283999
+    },
+    {
+      "stage": "nf-pre",
+      "phase": "train",
+      "budget": "g7-anchor",
+      "sample_count": 0,
+      "stage_cap_seconds": 16200,
+      "status": "complete",
+      "log": "candidate-stage-stdout/02-nf-pre.log",
+      "subprocess_timeout_s": 16198.181278571,
+      "wall_seconds": 11972.542663397999
+    },
+    {
+      "stage": "nf-flow",
+      "phase": "train",
+      "budget": "g7-anchor",
+      "sample_count": 0,
+      "stage_cap_seconds": 7200,
+      "status": "complete",
+      "log": "candidate-stage-stdout/03-nf-flow.log",
+      "subprocess_timeout_s": 7198.357163414003,
+      "wall_seconds": 4370.406607934998
+    },
+    {
+      "stage": "fm-pre",
+      "phase": "train",
+      "budget": "g7-anchor",
+      "sample_count": 0,
+      "stage_cap_seconds": 6300,
+      "status": "complete",
+      "log": "candidate-stage-stdout/04-fm-pre.log",
+      "subprocess_timeout_s": 6298.413769163002,
+      "wall_seconds": 4240.467024092999
+    },
+    {
+      "stage": "fm-flow",
+      "phase": "train",
+      "budget": "g7-anchor",
+      "sample_count": 0,
+      "stage_cap_seconds": 2700,
+      "status": "complete",
+      "log": "candidate-stage-stdout/05-fm-flow.log",
+      "subprocess_timeout_s": 2698.5015092569956,
+      "wall_seconds": 1425.1627825630057
+    },
+    {
+      "stage": "anchor-metrics",
+      "phase": "evaluate",
+      "budget": "g7-anchor",
+      "sample_count": 3000,
+      "stage_cap_seconds": 1200,
+      "status": "complete",
+      "log": "candidate-stage-stdout/06-anchor-metrics.log",
+      "subprocess_timeout_s": 1198.7976882619987,
+      "wall_seconds": 127.35568482999952
+    },
+    {
+      "stage": "equal-nfe-timing",
+      "phase": "sample",
+      "budget": "sweep",
+      "sample_count": 130,
+      "stage_cap_seconds": 600,
+      "status": "complete",
+      "log": "candidate-stage-stdout/07-equal-nfe-timing.log",
+      "subprocess_timeout_s": 598.3453913400008,
+      "wall_seconds": 113.62949362600193
+    }
+  ],
+  "elapsed_seconds_in_wrapper": 37248.458826958
+}

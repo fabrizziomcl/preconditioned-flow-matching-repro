@@ -1,6 +1,6 @@
 # Preconditioned Flow Matching: MNIST Table 1 replication report
 
-**Status:** private working report; no numerical reproduction verdict. Published results, engineering observations, and candidate results are distinct evidence classes. The candidate configuration below is the agreed study design, not evidence of execution. See the [experiment ledger](EXPERIMENT_LEDGER.md) for run-by-run status.
+**Status:** both bounded research seeds complete; verdict **inconclusive**. See the [verified two-seed result](../evidence/table1/REPORT.md), [machine-readable evidence](../evidence/table1/results.json) and [gross Modal cost](../evidence/table1/billing.json). The bounded two-seed comparison is inconclusive under the frozen all-metric rule. Both learned arms increased precision and decreased recall on both seeds. NF reduced MMD squared on both and was faster at the anchor, but the FID change reversed sign. FM worsened FID and MMD squared on both. Neither verifies nor falsifies the original Table 1 claim.
 
 ## 1. Claim and test
 

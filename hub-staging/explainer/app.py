@@ -21,7 +21,7 @@ METRICS = {"FID": "fid", "MMD²": "mmd_squared", "Precision": "precision", "Reca
 TIMINGS = ("main_ms", "inverse_ms", "decode_ms", "end_to_end_ms", "samples_per_second",
            "main_nfe", "inverse_nfe", "gpu", "batch_size", "main_solver", "inverse_solver")
 COLORS = ("#818cf8", "#2dd4bf", "#fbbf24", "#fb7185")
-BUDGETS = ["common", "matched-nfe", "native"]
+BUDGETS = ["g7-anchor", "total-nfe-60", "total-nfe-120", "total-nfe-240", "common", "matched-nfe", "native"]
 
 
 def obj(path):
@@ -57,11 +57,16 @@ def show_run(run, variant, metric, budget="common", root=ROOT):
     stage = str(man.get("profile", "unknown"))
     status = str(man.get("status", "unknown"))
     label = f"Profile: `{stage}` · Run status: `{status}`"
-    if stage.lower() != "full" or status.lower() not in {"complete", "completed", "success", "succeeded"}:
+    research = stage == "candidate" and status == "complete"
+    if research and budget.startswith("total-nfe-"):
+        label += "\n\nTiming only: no quality metrics were computed at this budget."
+    elif research:
+        label += "\n\nIndependent decoded-image metrics on a bounded protocol, not the paper metric implementation."
+    elif stage.lower() != "full" or status.lower() not in {"complete", "completed", "success", "succeeded"}:
         label += "\n\n**Diagnostic or incomplete run. Do not use it to assess the claim.**"
     if stage.lower() == "calibration":
         label += "\n\nEngineering calibration only: observed timing and function evaluations, no quality scores."
-    else:
+    elif not research:
         label += "\n\nDecoded-image metrics are measured diagnostics, separate from the paper's Table 1 protocol."
     summary, timing, points = [], [], []
     grids, conditions = {}, set()
@@ -133,7 +138,7 @@ def build():
     import gradio as gr
 
     runs = choices()
-    grid_runs = [run for run in runs if show_run(run, "matched", "FID")[1] is not None]
+    grid_runs = [run for run in runs if show_run(run, "matched", "FID", "g7-anchor")[1] is not None]
     initial = (grid_runs or runs or [None])[-1]
     with gr.Blocks(title="Latent MNIST: the price of preconditioning", theme=gr.themes.Base()) as demo:
         gr.Markdown("""# Latent MNIST: the price of preconditioning
@@ -147,7 +152,7 @@ All three core models have the same parameter budget. The baseline spends it on 
                 run = gr.Dropdown(runs, value=initial, label="Staged run")
                 variant = gr.Dropdown([(v, k) for k, v in VARIANTS.items()], value="matched", label="Decoded sample grid")
                 metric = gr.Dropdown(list(METRICS), value="FID", label="Metric on chart")
-                budget = gr.Dropdown(BUDGETS, value="common", label="Sampling comparison")
+                budget = gr.Dropdown(BUDGETS, value=("g7-anchor" if grid_runs else "common"), label="Sampling comparison")
             status = gr.Markdown()
             with gr.Row():
                 image = gr.Image(label="Decoded MNIST digits", interactive=False)

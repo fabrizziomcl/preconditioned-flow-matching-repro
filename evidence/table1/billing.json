@@ -1,0 +1,10 @@
+{
+  "source": "Modal daily billing report, UTC 2026-12-09 and 2026-12-10; exact object-filtered sum, USD gross posted usage",
+  "seed_1_usage_by_utc_date": {
+    "2026-12-09": 7.05339256,
+    "2026-12-10": 3.89102168
+  },
+  "seed_1_gross_usd": 10.94441424,
+  "seed_0_and_earlier_pfm_gross_usd": 11.46412018,
+  "pfm_total_gross_usd": 22.40853442
+}

@@ -1,0 +1,44 @@
+{
+  "gpu": "NVIDIA L4",
+  "device": "cuda:0",
+  "num_samples": 130,
+  "batch_size": 128,
+  "warmups": 2,
+  "end_to_end_repeats": 5,
+  "main_solver": "rk4",
+  "main_steps": 15,
+  "main_nfe": 60,
+  "inverse_solver": "rk4",
+  "inverse_steps": 15,
+  "inverse_nfe": 60,
+  "total_nfe": 120,
+  "inverse_kind": "flow_matching",
+  "seed": 42,
+  "measurement": "medians; synchronized; excludes model load, host transfer, noise creation and file I/O",
+  "main_ms": 122.86429799860343,
+  "inverse_ms": 102.78868999739643,
+  "decode_ms": 28.67000400146935,
+  "end_to_end_ms": 249.8466550023295,
+  "end_to_end_ms_raw": [
+    248.56394899688894,
+    253.9784970067558,
+    253.84300699806772,
+    248.87899299938,
+    249.8466550023295
+  ],
+  "samples_per_second": 512.3142433057851,
+  "batches": [
+    {
+      "size": 128,
+      "main_ms": 122.86429799860343,
+      "inverse_ms": 102.78868999739643,
+      "decode_ms": 28.67000400146935
+    },
+    {
+      "size": 2,
+      "main_ms": 75.15921400045045,
+      "inverse_ms": 82.79445199877955,
+      "decode_ms": 2.819971996359527
+    }
+  ]
+}
