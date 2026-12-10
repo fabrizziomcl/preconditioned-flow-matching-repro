@@ -20,6 +20,7 @@ This checklist is not permission to publish or submit. Official cutoff: **2026-1
 - [x] Candidate commands, exact executed code revision, upstream pin and provider setup documented.
 - [x] Staged 76 redacted durable wrapper/stage logs: 36 per completed seed and four from the cancelled attempt. Earlier engineering logs remain separate. The earlier cancellation's provider control-plane events are not included.
 - [x] Verified both apps locally with Python 3.11 and Gradio 5.49.1; both responded over HTTP and the Explainer rendered its initial scientific selection and passed both seeds at the anchor and all three equal-NFE points. This does not verify a live Hub build. See [the local test](review-tools/check_spaces.py).
+- [x] Document the scope of the redacted evidence: use the staged results and manifests for review, and the [pinned recovery adapter against the original native runs](submission/reproduction/README.md#review-the-evidence-or-regenerate-the-historical-report) to reaggregate historical outputs privately. Neither stage reruns image metrics.
 - [ ] Verify a project-specific native agent export, review for sensitive or unrelated content, and verify the dataset link. Do not pass a summary or training log off as an agent trace.
 - [ ] Finish release privacy review and record the owner-written Explainer note.
 - [ ] Obtain explicit approval before public publication; verify both live Spaces and trace dataset after approval.
