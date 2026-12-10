@@ -31,3 +31,5 @@ Copy only approved files into the staging tree before publication. Do not copy p
 ## Candidate setup and interpretation
 
 Use the [documented single invocation per seed](reproduction/README.md) with the [exact frozen caps and CLI](reproduction/docs/CANDIDATE.md). The executed code revision is `88d2d94388ff1383b2e89e9587cd046dc3732f76`. Both independent seeds completed; the verdict is **inconclusive**. Paper protocol metrics are reference values, not reproduced numbers. This app never launches compute.
+
+**Evidence review is not metric recomputation.** The Space includes a redacted audit copy and the frozen outputs; it is not a pair of native run exports. The [reproduction instructions](reproduction/README.md#review-the-evidence-or-regenerate-the-historical-report) distinguish the public review path from private offline reaggregation.
