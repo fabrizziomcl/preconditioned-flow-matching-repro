@@ -1,0 +1,18 @@
+START matched_total-nfe-60-n130-b128-s42-9a64df03_sampling: cuda:0
+END matched_total-nfe-60-n130-b128-s42-9a64df03_sampling: complete (5.507s)
+START matched_total-nfe-120-n130-b128-s42-9a64df03_sampling: cuda:0
+END matched_total-nfe-120-n130-b128-s42-9a64df03_sampling: complete (6.244s)
+START matched_total-nfe-240-n130-b128-s42-9a64df03_sampling: cuda:0
+END matched_total-nfe-240-n130-b128-s42-9a64df03_sampling: complete (9.927s)
+START nf_total-nfe-60-n130-b128-s42-9a64df03_sampling: cuda:0
+END nf_total-nfe-60-n130-b128-s42-9a64df03_sampling: complete (3.772s)
+START nf_total-nfe-120-n130-b128-s42-9a64df03_sampling: cuda:0
+END nf_total-nfe-120-n130-b128-s42-9a64df03_sampling: complete (4.686s)
+START nf_total-nfe-240-n130-b128-s42-9a64df03_sampling: cuda:0
+END nf_total-nfe-240-n130-b128-s42-9a64df03_sampling: complete (6.912s)
+START fm_total-nfe-60-n130-b128-s42-9a64df03_sampling: cuda:0
+END fm_total-nfe-60-n130-b128-s42-9a64df03_sampling: complete (3.610s)
+START fm_total-nfe-120-n130-b128-s42-9a64df03_sampling: cuda:0
+END fm_total-nfe-120-n130-b128-s42-9a64df03_sampling: complete (4.544s)
+START fm_total-nfe-240-n130-b128-s42-9a64df03_sampling: cuda:0
+END fm_total-nfe-240-n130-b128-s42-9a64df03_sampling: complete (6.450s)

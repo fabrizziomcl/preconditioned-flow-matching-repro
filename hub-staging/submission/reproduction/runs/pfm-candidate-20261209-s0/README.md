@@ -1,0 +1,2 @@
+# Cancelled original seed 0
+This attempt stopped while training the shared VAE. The last logged epoch was 47/100. A verified durable checkpoint at epoch index 46 served as recovery input. The underlying cancellation cause was not identified. There were no generation or metrics stages. These are the four retrieved durable stdout and stage logs, with runtime paths removed. They do not reconstruct provider control-plane events.

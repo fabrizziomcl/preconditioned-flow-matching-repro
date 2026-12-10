@@ -1,0 +1,4 @@
+START matched_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: cuda:0
+Downloading: "https://download.pytorch.org/models/inception_v3_google-0cc3c7bd.pth" to [REDACTED PATH]
+{"fid": 16.03650836685256, "mmd_squared": 0.011383377884939705, "precision": 0.729, "recall": 0.343}
+END matched_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: complete (22.714s)

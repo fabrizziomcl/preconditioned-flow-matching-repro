@@ -1,0 +1,30 @@
+[
+  {
+    "path": "candidate-stage-stdout/00-vae.log",
+    "raw_sha256": "f17aed60014ea79f146a2c3f23c3ec2625423d2c9778c79637ef4940078fa5a3",
+    "redacted_sha256": "f5b26d4ea21891669d159a165fb8916f7827a3a8c62ec971b35d315fce5e7c12",
+    "raw_bytes": 26309,
+    "redacted_bytes": 26271
+  },
+  {
+    "path": "candidate-stage-stdout/setup.log",
+    "raw_sha256": "0f7c644858400e68cdd46cd1132ea5c2c70a885c0254c8fecb086ce23c146e70",
+    "redacted_sha256": "073630f7b74dec554373a633c51c961da2d475b56ece6000b9b738295fb1e884",
+    "raw_bytes": 106,
+    "redacted_bytes": 112
+  },
+  {
+    "path": "logs/000_prepare_mnist.log",
+    "raw_sha256": "78cfe8aa7e7f4fcd2958e8a0dfd1effed21a5405cf99c506481306619f57bea0",
+    "redacted_sha256": "78cfe8aa7e7f4fcd2958e8a0dfd1effed21a5405cf99c506481306619f57bea0",
+    "raw_bytes": 121,
+    "redacted_bytes": 121
+  },
+  {
+    "path": "logs/001_shared_vae.log",
+    "raw_sha256": "7964f56cba2b3f6e9b6389928057f73ed5974b9e7b4787c1938972413a73fe58",
+    "redacted_sha256": "c99941df6027d174e3b87f1f71a85d03bb8b102589646cf637476992a38ca4d3",
+    "raw_bytes": 26188,
+    "redacted_bytes": 26150
+  }
+]

@@ -1,0 +1,16 @@
+START matched_g7-anchor-n3000-b128-s42-9a64df03_sampling: cuda:0
+END matched_g7-anchor-n3000-b128-s42-9a64df03_sampling: complete (11.167s)
+START matched_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: cuda:0
+Downloading: "https://download.pytorch.org/models/inception_v3_google-0cc3c7bd.pth" to [REDACTED PATH]
+{"fid": 16.03650836685256, "mmd_squared": 0.011383377884939705, "precision": 0.729, "recall": 0.343}
+END matched_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: complete (22.714s)
+START nf_g7-anchor-n3000-b128-s42-9a64df03_sampling: cuda:0
+END nf_g7-anchor-n3000-b128-s42-9a64df03_sampling: complete (7.213s)
+START nf_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: cuda:0
+{"fid": 15.883591803377982, "mmd_squared": 0.010547819270868342, "precision": 0.8356666666666667, "recall": 0.2946666666666667}
+END nf_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: complete (21.527s)
+START fm_g7-anchor-n3000-b128-s42-9a64df03_sampling: cuda:0
+END fm_g7-anchor-n3000-b128-s42-9a64df03_sampling: complete (10.357s)
+START fm_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: cuda:0
+{"fid": 20.432473187904804, "mmd_squared": 0.01442340575983092, "precision": 0.7586666666666667, "recall": 0.21066666666666667}
+END fm_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: complete (23.297s)

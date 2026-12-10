@@ -1,0 +1,3 @@
+START nf_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: cuda:0
+{"fid": 15.374487553286798, "mmd_squared": 0.009184886888890187, "precision": 0.8523333333333334, "recall": 0.249}
+END nf_g7-anchor-n3000-b128-s42-9a64df03_g3000-r3000_evaluation: complete (21.360s)

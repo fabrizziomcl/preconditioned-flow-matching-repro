@@ -1,0 +1,3 @@
+START prepare_mnist: cuda:0
+MNIST data prepared (60000 training, 10000 test images)
+END prepare_mnist: complete (0.096s)

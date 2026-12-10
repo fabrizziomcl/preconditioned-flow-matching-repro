@@ -48,6 +48,8 @@ def args_from_cli():
     for field in ("vae-epochs", "main-epochs", "nf-steps", "fm-pre-epochs"):
         p.add_argument("--" + field, type=int, help="positive candidate training cap; immutable within an output run")
     p.add_argument("--resume", action="store_true", help="Skip only completed and hash-verified stages; never use ambiguous last.pt.")
+    p.add_argument("--recover-original-s0", action="store_true",
+                   help="Recover solely from the authorized original Modal seed-0 VAE into a new run")
     p.add_argument("--threads", type=int, default=2)
     a = p.parse_args()
     if a.seed < 0 or a.sample_seed < 0 or a.threads < 1:
@@ -62,6 +64,11 @@ def args_from_cli():
                 or not set(a.train_stages).issubset(allowed)):
             p.error("--train-stages requires train phase, distinct names and variants in --variants")
     a.budget = a.budget or ("g7-anchor" if a.profile == "candidate" else "common")
+    if a.recover_original_s0 and not (
+        a.profile == "candidate" and a.phase == "train" and a.train_stages == ["vae"]
+        and a.provider == "modal" and a.device == "cuda" and a.seed == 0 and not a.resume
+    ):
+        p.error("Recovery requires first-stage-only CUDA Modal candidate seed 0 and a fresh output")
     return a
 
 
@@ -197,6 +204,8 @@ def main():
     out = a.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     manifest_path = out / "manifest.json"
+    if a.recover_original_s0 and manifest_path.exists():
+        raise RuntimeError("Recover into a fresh output; do not overwrite an existing candidate")
     if a.phase == "score" and not manifest_path.exists():
         raise RuntimeError("Score phase requires a completed sampling manifest")
     if manifest_path.exists() and not (a.resume or a.phase in {"sample", "evaluate", "score"}):
@@ -205,7 +214,7 @@ def main():
         raise RuntimeError("Evaluation/sampling phase requires a completed training manifest")
     signature = {
         k: v for k, v in vars(a).items()
-        if k not in {"resume", "output", "upstream", "data_dir"}
+        if k not in {"resume", "recover_original_s0", "output", "upstream", "data_dir"}
     }
     profile = profiles["profiles"][a.profile]
     caps = candidate_caps(a, profile)
@@ -282,6 +291,8 @@ def main():
         manifest["mnist_files"] = before.get("mnist_files", {})
         manifest["phase_history"] = before.get("phase_history", [])
         manifest["training_complete"] = before.get("training_complete", False)
+        if "recovery_lineage" in before:
+            manifest["recovery_lineage"] = before["recovery_lineage"]
         if before.get("training_environment"):
             manifest["training_environment"] = before["training_environment"]
     manifest["phase_history"].append({
@@ -477,7 +488,16 @@ def main():
         with stage(name, runtime, checkpoint, inputs, can_reuse=a.resume) as run:
             if not run:
                 return
-            if checkpoint.parent.exists():
+            resume_path = None
+            if a.recover_original_s0 and name == "shared_vae":
+                from recover_vae import ORIGINAL_RUN, restore_before_vae
+                manifest["recovery_lineage"] = restore_before_vae(
+                    out, out.parent / ORIGINAL_RUN, manifest, config, torch)
+                manifest["runs"][-1]["recovery_lineage"] = manifest["recovery_lineage"]
+                write_json(manifest_path, manifest)
+                resume_path = checkpoint.parent / "last.pt"
+                print(f"RECOVERY: resuming VAE after epoch {manifest['recovery_lineage']['from_epoch']}", flush=True)
+            elif checkpoint.parent.exists():
                 # Never pass an ambiguous last.pt to upstream. Preserve failed artifacts.
                 quarantine = out / "quarantine" / f"{name}-{len(manifest['runs']):04d}"
                 quarantine.parent.mkdir(exist_ok=True)
@@ -485,7 +505,7 @@ def main():
                 manifest["runs"][-1]["quarantine"] = str(quarantine.relative_to(out))
                 write_json(manifest_path, manifest)
             mnist.train(config, runtime, SimpleNamespace(
-                stage=step, resume=None, vae_checkpoint=None if step == "vae" else vae_path,
+                stage=step, resume=resume_path, vae_checkpoint=None if step == "vae" else vae_path,
                 preconditioner_checkpoint=None,
             ))
 

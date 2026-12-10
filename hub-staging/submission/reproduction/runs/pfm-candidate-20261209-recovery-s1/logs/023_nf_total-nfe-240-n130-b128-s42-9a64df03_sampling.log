@@ -1,0 +1,2 @@
+START nf_total-nfe-240-n130-b128-s42-9a64df03_sampling: cuda:0
+END nf_total-nfe-240-n130-b128-s42-9a64df03_sampling: complete (6.694s)

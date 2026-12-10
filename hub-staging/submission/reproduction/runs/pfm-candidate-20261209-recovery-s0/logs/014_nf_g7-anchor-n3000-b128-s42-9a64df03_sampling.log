@@ -1,0 +1,2 @@
+START nf_g7-anchor-n3000-b128-s42-9a64df03_sampling: cuda:0
+END nf_g7-anchor-n3000-b128-s42-9a64df03_sampling: complete (7.213s)
