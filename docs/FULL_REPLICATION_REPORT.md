@@ -107,7 +107,20 @@ Modal application `ap-Vr9LgdriSSad09iv52MxR5` completed and stopped with zero li
 
 The evaluator returned finite values for all three arms with 100 decoded and 100 reference images per arm, the same frozen Inception weights hash, and the same reference selection. Zero precision/recall scores at this engineering-only scale are not interpretable for the Table 1 claim. These observations confirm the CUDA code path, evaluation setup and cache/measurement plumbing; their reduced fitting and scoring budgets do not establish quality, coverage, a candidate runtime, or any reproduction verdict. They do not populate any candidate metric cell.
 
-Seed 0 (`pfm-candidate-20261209-s0`) was dispatched once at pinned `f9af5a8cfe631b65cb62acb0bfeb727a9443d5c5` as [Modal `ap-V68p3kA9wiuMtW6TfOwnjd`](https://modal.com/apps/fabrizziomcl/main/ap-V68p3kA9wiuMtW6TfOwnjd). The verified state is **provisioning, pending VAE**: no stage or scientific result is asserted. The approved ceiling is 16 h, one L4, hard 4 physical CPU cores and 16 GiB memory, no retries. Seed 1 has not started; it requires seed 0 completion, budget clearance, and zero live tasks.
+### Completed research runs and cancellation lineage
+
+The initial seed-0 attempt was cancelled while training the shared VAE and is **not** a completed comparison. The recovery reused the completed epoch-46 VAE checkpoint; the cost ledger includes the work already done and repeated work. Both the recovered seed 0 and the fresh seed 1 are complete under the bounded protocol. The [verified result ledger](../evidence/table1/REPORT.md) and [billing record](../evidence/table1/billing.json) supersede the earlier dispatch status. Posted gross usage for the project was **US$22.40853442** including the pilots and the cancellation; that is not the price of two clean reruns.
+
+### Offline evidence cross-check (2026-12-11 UTC)
+
+The two scientific run records are identical in the [repository ledger](../evidence/table1/results.json) and the [submission results](../hub-staging/submission/results.json); the embedded reproduction ledger is byte-identical to the repository ledger. Across both seeds, the six quality anchors used 3,000 decoded images and 3,000 references per arm. The 18 timing-only cells match the declared 60, 120 and 240 **total** ODE NFEs across all three arms and both seeds; their main and inverse NFEs add up to the stated budgets. The anchor and sweep answer different questions. Recomputing paired contrasts and the medians of five saved anchor timings from the frozen evidence confirmed:
+
+| Seed | NF ΔFID | NF ΔMMD² | NF Δprecision / Δrecall | NF change in median latency | FM ΔFID | FM ΔMMD² | FM Δprecision / Δrecall | FM change in median latency |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0 | −0.153 | −0.000836 | +0.107 / −0.048 | −97.150 ms | +4.396 | +0.003040 | +0.030 / −0.132 | +3.430 ms |
+| 1 | +0.032 | −0.001675 | +0.108 / −0.101 | −93.882 ms | +10.301 | +0.009297 | +0.017 / −0.125 | +5.248 ms |
+
+All changes are relative to the matched control in the same seed. Anchor NF and control use 60 main NFEs, with one direct inverse for NF. Anchor FM uses 60 main and 60 inverse NFEs, so its latency is not a matched-budget comparison. This cross-check did not regenerate samples, rescore original image arrays, independently rehash unavailable checkpoint bytes, or rerun training. Native reaggregation instructions are in the [reproduction README](../hub-staging/submission/reproduction/README.md#review-the-evidence-or-regenerate-the-historical-report).
 
 ## 6. Final evidence and verdict gate
 
@@ -115,7 +128,7 @@ Populate the ledger only from verified manifests and logs. Before synthesizing r
 
 - **Verified:** requires sufficiently faithful settings and independently reproducible decoded evidence supporting the claim and its cost tradeoffs, with material protocol gaps resolved. A promising independent result is not exact numerical verification.
 - **Falsified:** requires a sufficiently faithful, adequately checked comparison and reproducible failure of the central claim; protocol/implementation failure, scaling loss, a mixed metric pattern, a single noisy result, or a timeout do not establish falsification.
-- **Inconclusive:** appropriate if only engineering checks ran, essential author settings remain unauthenticated, results are incomplete, or the tested reduced setting does not resolve the claim. Separately state any directional support or disagreement actually observed with configuration and units. No verdict is asserted by this report before candidate artifacts are reviewed.
+- **Inconclusive:** appropriate if only engineering checks ran, essential author settings remain unauthenticated, results are incomplete, or the tested reduced setting does not resolve the claim. Separately state any directional support or disagreement actually observed with configuration and units. The frozen two-seed evidence supports the **inconclusive** verdict for this bounded evaluation. It does not decide the claim under the original Table 1 protocol.
 
 ## 7. Hackathon handoff (approval required)
 
