@@ -143,10 +143,19 @@ def relative_hashes(out, files):
     return {str(p.relative_to(out)): digest(p) for p in files}
 
 
+def stage_source_hash(name):
+    if name.endswith("_sampling"):
+        return digest(ROOT / "scripts/time_sampling.py")
+    if name.endswith("_evaluation"):
+        return digest(ROOT / "scripts/evaluate.py")
+    return None
+
+
 def verified_stage(out, rows, name, artifact, inputs=(), outputs=()):
     """An artifact alone does not constitute completion, even a final last.pt."""
     try:
         expected = relative_hashes(out, inputs)
+        source_hash = stage_source_hash(name)
         effects = relative_hashes(out, (artifact, *outputs))
     except (OSError, ValueError):
         return None
@@ -154,7 +163,7 @@ def verified_stage(out, rows, name, artifact, inputs=(), outputs=()):
         if row.get("stage") != name:
             continue
         # Unsuccessful later runs with the same inputs invalidate this generation.
-        if row.get("inputs_sha256") != expected:
+        if row.get("inputs_sha256") != expected or row.get("stage_source_sha256") != source_hash:
             continue
         if row.get("status") == "complete" and row.get("output_sha256") == effects:
             return row
@@ -403,6 +412,9 @@ def main():
         run_log.mkdir(exist_ok=True)
         path = run_log / f"{len(manifest['runs']):03d}_{name}.log"
         row = {"stage": name, "status": "running", "inputs_sha256": inputs_sha256, "log": str(path.relative_to(out))}
+        source_hash = stage_source_hash(name)
+        if source_hash is not None:
+            row["stage_source_sha256"] = source_hash
         manifest["runs"].append(row)
         write_json(manifest_path, manifest)
         previous_stdout, previous_stderr = sys.stdout, sys.stderr
