@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
 import yaml
 
@@ -35,6 +36,24 @@ class CandidateTest(unittest.TestCase):
                 self.assertEqual(solver, "rk4")
                 self.assertEqual(4*(main+inverse), int(budget.rsplit("-",1)[1]))
                 self.assertEqual(inverse > 0, arm == "fm")
+
+    def test_reuse_tracks_each_stage_implementation(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(repro, "ROOT", Path(tmp)):
+            out = Path(tmp)
+            (out / "scripts").mkdir()
+            artifact = out / "result"
+            artifact.write_text("result")
+            for name, script in (("nf_anchor_sampling", "time_sampling.py"),
+                                 ("nf_anchor_evaluation", "evaluate.py")):
+                source = out / "scripts" / script
+                source.write_text("first")
+                row = {"stage": name, "status": "complete",
+                       "inputs_sha256": {}, "stage_source_sha256": repro.stage_source_hash(name),
+                       "output_sha256": repro.relative_hashes(out, (artifact,))}
+                self.assertTrue(repro.verified_stage(out, [row], name, artifact))
+                self.assertIsNone(repro.verified_stage(out, [dict(row, stage_source_sha256=None)], name, artifact))
+                source.write_text("second")
+                self.assertIsNone(repro.verified_stage(out, [row], name, artifact))
 
     def test_verified_marker_rejects_corrupt_or_partial(self):
         with tempfile.TemporaryDirectory() as tmp:
