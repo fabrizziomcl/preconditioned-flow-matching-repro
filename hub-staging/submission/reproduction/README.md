@@ -8,6 +8,14 @@ Repeat with `--seed 1` after seed 0 stops.
 
 ## Review the evidence or regenerate the historical report
 
+From the repository root, validate the four frozen evidence copies, three inventories and all 76 redacted durable logs (no GPU or network):
+
+```bash
+python hub-staging/submission/reproduction/scripts/verify_staged_package.py --reference evidence/table1
+```
+
+When the reproduction directory is distributed by itself, use `python scripts/verify_staged_package.py` without the reference-copy check. This validator checks recorded bytes, not metric correctness or the contents of missing native artifacts. Future candidate launches bind eligible sampling/evaluation cache entries to the current implementation source; historical evidence continues to use the recorded original code pins.
+
 **Redacted release evidence:** Review the [staged metrics and report](evidence/table1/REPORT.md), the staged run logs, and the manifests. These are an audit copy, not the original exports: hashes describe original artifacts, not the redacted copies, and the package omits native arrays and checkpoints. Reopening the Space, reading the report or checking its figures does not recompute the metrics or authenticate every original payload.
 
 **Private offline reaggregation of the original two-seed report:** Use the original Modal seed 0 recovery and seed 1 run directories (with their native directory names, wrapper, anchor and final manifests, and per-stage/point evidence intact). Do not use the redacted directories or pass the cancelled original attempt as a completed seed. Run the exact recovery-aware adapter from the private Git checkout, not either bundled copy:
