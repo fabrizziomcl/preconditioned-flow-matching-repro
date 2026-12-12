@@ -11,7 +11,7 @@
   "ran_on_modal": true,
   "results_summary": "3.37M parameter comparison, two training seeds on NVIDIA L4, 3,000 decoded images and 3,000 references per arm and seed. [Open the verified two-seed report](reproduction/evidence/table1/REPORT.md). Separate the paper numbers, independent metrics and timing-only sweep. Modal project usage: US$22.41 gross.",
   "all_referenced_logs_present": true,
-  "agent_trace_status": "Not present in this branch. No dataset URL.",
+  "agent_trace_status": "A native trace of the later ML Intern protocol audit is archived privately and included in the separate review bundle. It did not drive the Modal runs. Admissibility unconfirmed; no Hub dataset URL.",
   "reviewed_modal_logs_complete": true,
   "log_coverage_scope": "Two successful research seeds (36 files each) and original cancelled attempt (4 files): all durable stage and wrapper logs retrieved and redacted. Provider control-plane events for the cancellation are not included. Earlier diagnostic logs remain staged.",
   "candidate_source_revision": "88d2d94388ff1383b2e89e9587cd046dc3732f76",
