@@ -18,9 +18,13 @@ Report independently scored decoded-image FID, MMD², precision and recall with 
 
 ## Launch and trace
 
-- Preflight CPU: compare parameter/config manifests; test per-phase fingerprints and tiny same-horizon checkpoint resume. A broken or missing receipt blocks downstream phases. Never reuse diagnostic checkpoints or prepared caches from another run.
+- Preflight CPU: compare parameter/config manifests; test per-phase fingerprints and tiny same-horizon checkpoint resume. The pinned upstream `runtime.py::fit` already serializes model, optimizer, scheduler, scaler, EMA, RNG and step-stream state and rejects a changed cosine duration. The bounded wrapper normally quarantines interrupted checkpoints; the original seed-0 VAE recovery is not a general resume path. Add a fresh-namespace resume guard and preserve both `last.pt` and any `best.pt`, since best-score restoration depends on the latter. A broken or missing receipt blocks downstream phases. Never reuse diagnostic checkpoints or prepared caches from another run.
 - Modal: split long jobs with persistent checkpoint and optimizer/EMA state, enforce one writer per stage, place budget and timeout gates before dispatch, and verify checkpoint hashes after each handoff. Train the shared VAE first; independent arms may run in parallel only within an explicitly approved budget, same GPU type, and provider limits. Do not chain retries automatically.
 - ML Intern: open a **new** session from the official paper claim, with Jobs/Sandboxes budget zero for the protocol step. Archive the authentic native single-session export as soon as the first turn finishes and after later milestones. Record only work that session actually performed. Modal-launched work, if any, needs its own execution receipts; do not describe an independent protocol review as the driver of training.
+
+## Feasibility (estimate, not a launch authorization)
+
+Stage scaling from the prior clean run and the L4 pilot puts the Appendix-style protocol at approximately **42–49 L4-hours per seed**, or **US$45–52** at the observed workspace effective rate (about US$1.058/hour). Two seeds: 84–98 L4-hours, US$90–104. The longer author-release schedule is closer to 61–70 L4-hours and US$65–74 per seed. These estimates are not spend limits and omit any unusual rebuild or retry. A 1,000-epoch VAE alone projects roughly 23–26 hours, so schedule it as at least two slices rather than counting on one Modal invocation. Parallel downstream arms would reduce elapsed time, not total GPU-hours. Shared-credit headroom while Coconut runs is insufficient for even one full-horizon seed. The existing hackathon package remains independent of this follow-up.
 
 ## ML Intern start prompt (English; not submitted)
 
