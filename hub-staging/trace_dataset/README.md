@@ -5,20 +5,18 @@ tags:
   - "arxiv:2603.02337"
 ---
 
-# Agent-session traces for latent MNIST reproduction
+# ML Intern protocol audit for Preconditioned Flow Matching
 
-This is a private staging card, not a published dataset and not a session trace. Do not upload this card alone as evidence.
+**Private release candidate.** This dataset card is staged for the [NeurIPS 2026 ML Intern Reproductions challenge](https://huggingface.co/Neurips-2026-MLIntern-Repro), paper [2603.02337v5](https://arxiv.org/abs/2603.02337v5), Table 1 (class-conditional latent MNIST).
 
-1. Obtain a project-specific export of the actual Codex work used for this reproduction. Native Codex JSONL is supported by the [Hub trace viewer](https://huggingface.co/docs/hub/en/agent-traces). If the original harness offers a native export, use it rather than rewriting the transcript.
-2. Run `python review-tools/sanitize_trace.py exported-project.jsonl reviewed-candidate.jsonl` from the private staging root. This creates a separate review copy. Review every record for unrecognized secrets, image content, private conversations and file paths, personal references, and other unrelated material. The sanitizer is a first pass, not proof that a trace is safe.
-3. If the trace is genuinely tied to this work and passes review, stage the reviewed JSONL beside this card, then verify the public dataset and trace viewer only after explicit approval to publish. If no authorized export is available, the official trace requirement remains open. Do not substitute training logs, an invented transcript, or a written summary as the agent trace.
+## What the trace records
 
-Challenge: [ML Intern Reproductions](https://huggingface.co/Neurips-2026-MLIntern-Repro). Paper: [arXiv:2603.02337v5](https://arxiv.org/abs/2603.02337v5).
+One post-run protocol audit performed by ML Intern in HuggingChat, after completion of the two bounded scientific seeds on Modal. It contains the actual prompt, three read-only tool calls and their three associated responses, and the resulting audit. The session did not run training, score images, launch Jobs, or produce the experimental measurements. It is not a reconstruction of the original agent session and is not offered as proof of GPU dispatch.
 
-## Partial visible-session excerpt (fallback)
+## Format and handling
 
-If no project-specific native export is available but a vetted set of actual user-visible project messages is, `review-tools/session_excerpt.py` converts exact selected messages to the [Session Trace Simple Format](https://huggingface.co/docs/hub/main/session-traces-format). The input is a JSON array of `{"role":"user"|"assistant","content":"exact text","timestamp_ms":optional}` in original order; do not supply private tool calls, invented messages, or summaries. Apply any explicit redactions and manually review the output. The file must stay labeled as a partial excerpt, not a complete raw session, and should not be presumed enough for eligibility without organizer confirmation.
+`PFM-ML-Intern-audit-sanitized.jsonl` derives from HuggingChat's native single-session export using the [Chat UI serializer](https://github.com/huggingface/chat-ui/blob/f649f9687663c120baa8563f906a7b8aeb354351/src/lib/server/sessionTrace.ts) for the [Session Traces Format](https://huggingface.co/docs/hub/en/session-traces-format). Six email occurrences were redacted; the three call IDs and their result pairings were verified against the original. The original export remains private and is not part of the proposed dataset.
 
-## Repository boundary
+SHA-256: `6ea3c2d5040ab285330d521fcc0b88d44393fb1f998cfef207e17d01fdacdf37`.
 
-No agent transcript is stored here. A partial user-visible excerpt was prepared for private review outside GitHub and is not approved for publication. The submission's dataset URL remains blank.
+The organizer has not confirmed acceptance of this later audit. Do not upload or publish this staging directory without the owner's explicit authorization and final privacy review.
