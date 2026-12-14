@@ -1,6 +1,6 @@
 # Private handoff: PFM Table 1
 
-**Nothing has been published or submitted.** [Official form](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-submission-form) · [Official rules](https://huggingface.co/Neurips-2026-MLIntern-Repro). The cutoff is **December 14, 2026, 06:59 Lima**, i.e. December 13 at 23:59 AoE.
+**All three Hub repositories are private. Nothing has been made public or submitted.** [Official form](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-submission-form) · [Official rules](https://huggingface.co/Neurips-2026-MLIntern-Repro). The cutoff is **December 14, 2026, 06:59 Lima**, i.e. December 13 at 23:59 AoE.
 
 ## Prepared submission
 
@@ -23,21 +23,21 @@
 ## What's ready to review privately
 
 - [Reproduction Space](submission/README.md): runnable per-seed commands, pinned dependencies and source revisions, two seeds, independent metrics and timing, redacted logs, inconclusive verdict. The provider control-plane log for an earlier cancellation was not retained.
-- [Interactive Explainer Space](explainer/README.md): paired reference and reproduction readouts, decoded sample grids and the timing/quality comparison; locally tested, not built on the Hub.
-- [Trace dataset card](trace_dataset/README.md) and [reviewed JSONL](https://chatgpt.com/library?file_id=libfile_86775f36d1188191bfeea1235435d43a&account_id=personal). The dataset root for release needs the card and this JSONL copied as-is. SHA-256 `6ea3c2d5040ab285330d521fcc0b88d44393fb1f998cfef207e17d01fdacdf37`.
+- [Interactive Explainer Space](explainer/README.md): paired reference and reproduction readouts, decoded sample grids and the timing/quality comparison; locally tested; the private Hub build is pending verification.
+- [Trace dataset card](trace_dataset/README.md) and [reviewed JSONL](https://chatgpt.com/library?file_id=libfile_86775f36d1188191bfeea1235435d43a&account_id=personal). The dataset card and sanitized JSONL have been uploaded to the private Hub dataset. SHA-256 `6ea3c2d5040ab285330d521fcc0b88d44393fb1f998cfef207e17d01fdacdf37`.
 - [Private review ZIP](https://chatgpt.com/library?file_id=libfile_238f362793b08191bcdeed8af1cb16c8&account_id=personal) is the earlier dated bundle; use this branch's handoff as the authoritative release checklist. Do not upload the entire ZIP, staging folder or private Git repository.
 
-## Suggested Hugging Face IDs (not reserved or live)
+## Verified private Hugging Face staging
 
-The public profile is [fabrizziomcl](https://huggingface.co/fabrizziomcl). Subject to signed-in availability and owner approval, use these names under that account:
+The public profile is [fabrizziomcl](https://huggingface.co/fabrizziomcl). Verified under the signed-in personal account; do not paste private links into a final public submission:
 
-| Purpose | Proposed ID | Link form after creation |
+| Purpose | Verified private ID | Hub URL |
 | --- | --- | --- |
 | Reproduction Space | `fabrizziomcl/pfm-table1-repro` | `https://huggingface.co/spaces/fabrizziomcl/pfm-table1-repro` |
 | Interactive Explainer Space | `fabrizziomcl/pfm-table1-explainer` | `https://huggingface.co/spaces/fabrizziomcl/pfm-table1-explainer` |
 | Redacted native audit trace dataset | `fabrizziomcl/pfm-ml-intern-audit` | `https://huggingface.co/datasets/fabrizziomcl/pfm-ml-intern-audit` |
 
-Hugging Face supports private Space and dataset staging. If specifically approved, create/upload as private from the signed-in account and verify exact visibility and builds before ever changing visibility. Do not use the `Protected` Space setting as a substitute for private. An anonymous not-found response does not distinguish an unused ID from an existing private repo. Signed-in access and ID availability were not verified here.
+Each Space has its root README, pinned requirements, a minimal launcher and an integrity-pinned `experiment.zip` containing the reviewed files for that Space only. The reproduction bundle links to both private Hub URLs. Hub builds were in progress at upload verification; confirm both apps run before requesting visibility changes. The dataset lists the sanitized JSONL and its card. Do not use `Protected` visibility as a substitute for private.
 
 ## Remaining: in release order
 
