@@ -27,6 +27,18 @@
 - [Trace dataset card](trace_dataset/README.md) and [reviewed JSONL](https://chatgpt.com/library?file_id=libfile_86775f36d1188191bfeea1235435d43a&account_id=personal). The dataset root for release needs the card and this JSONL copied as-is. SHA-256 `6ea3c2d5040ab285330d521fcc0b88d44393fb1f998cfef207e17d01fdacdf37`.
 - [Private review ZIP](https://chatgpt.com/library?file_id=libfile_238f362793b08191bcdeed8af1cb16c8&account_id=personal) is the earlier dated bundle; use this branch's handoff as the authoritative release checklist. Do not upload the entire ZIP, staging folder or private Git repository.
 
+## Suggested Hugging Face IDs (not reserved or live)
+
+The public profile is [fabrizziomcl](https://huggingface.co/fabrizziomcl). Subject to signed-in availability and owner approval, use these names under that account:
+
+| Purpose | Proposed ID | Link form after creation |
+| --- | --- | --- |
+| Reproduction Space | `fabrizziomcl/pfm-table1-repro` | `https://huggingface.co/spaces/fabrizziomcl/pfm-table1-repro` |
+| Interactive Explainer Space | `fabrizziomcl/pfm-table1-explainer` | `https://huggingface.co/spaces/fabrizziomcl/pfm-table1-explainer` |
+| Redacted native audit trace dataset | `fabrizziomcl/pfm-ml-intern-audit` | `https://huggingface.co/datasets/fabrizziomcl/pfm-ml-intern-audit` |
+
+Hugging Face supports private Space and dataset staging. If specifically approved, create/upload as private from the signed-in account and verify exact visibility and builds before ever changing visibility. Do not use the `Protected` Space setting as a substitute for private. An anonymous not-found response does not distinguish an unused ID from an existing private repo. Signed-in access and ID availability were not verified here.
+
 ## Remaining: in release order
 
 1. **Owner text and release approval.** Fabrizzio supplies the Explainer README personal note (why this concept, what confused him, how the app helps), the form takeaway, and confirms teammates. Approve the exact public files for the two Spaces and dataset; do not authorize broad publication of the GitHub repository.
