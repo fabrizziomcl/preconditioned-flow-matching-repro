@@ -2,7 +2,7 @@
 title: What changes when we precondition a flow?
 emoji: 🔬
 colorFrom: indigo
-colorTo: teal
+colorTo: green
 sdk: gradio
 sdk_version: 5.49.1
 python_version: "3.11"
