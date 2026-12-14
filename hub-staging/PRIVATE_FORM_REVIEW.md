@@ -11,7 +11,7 @@
 | Experiments ran on Modal | **Yes**, one NVIDIA L4 per sequential scientific seed. |
 | Reproduction Space | [Private staging root](submission/); paste the real live Hub URL only after approved publication. |
 | Award / build entry | **Best explainer**; use the [interactive Explainer](explainer/) Space URL. Confirm the exact label in the live selector. |
-| Agent used / trace URL | Codex assisted the reproduction executed on Modal. ML Intern in HuggingChat performed a later, read-only protocol audit. Use the actual primary replication agent if the form permits it. If the form supports only one label and requires it to match the supplied trace, do not imply ML Intern drove the reproduction: retain the disclosure and verify the form or stop. |
+| Agent used / trace URL | Codex assisted the reproduction executed on Modal. ML Intern in HuggingChat performed a later, read-only protocol audit. The official form source provides **Several agents**, as well as Codex and ML Intern individually. Use **Several agents**, with the adjacent disclosure below and the audit dataset link. Do not imply ML Intern drove the reproduction. |
 | Personal takeaway | **Fabrizzio writes this**. |
 | Teammates | None listed in the project record; confirm before submission. |
 
@@ -37,7 +37,7 @@ The public profile is [fabrizziomcl](https://huggingface.co/fabrizziomcl). Verif
 | Interactive Explainer Space | `fabrizziomcl/pfm-table1-explainer` | `https://huggingface.co/spaces/fabrizziomcl/pfm-table1-explainer` |
 | Redacted native audit trace dataset | `fabrizziomcl/pfm-ml-intern-audit` | `https://huggingface.co/datasets/fabrizziomcl/pfm-ml-intern-audit` |
 
-Each Space has its root README, pinned requirements, a minimal launcher and an integrity-pinned `experiment.zip` containing the reviewed files for that Space only. The reproduction bundle links to both private Hub URLs. Hub builds were in progress at upload verification; confirm both apps run before requesting visibility changes. The dataset lists the sanitized JSONL and its card. Do not use `Protected` visibility as a substitute for private.
+Each Space has its root README, pinned requirements, a minimal launcher and an integrity-pinned `experiment.zip` containing the reviewed files for that Space only. The live evidence page links to both private Hub URLs, and the dataset's release candidate contains only the sanitized audit. Both private apps were verified live in a signed-in browser after switching to the official Static Space SDK. The free Gradio ZeroGPU runtime blocked CPU-only apps and the account did not permit CPU Basic downgrade. No paid compute was used. Verified reproduction links plus the two-seed report; verified the interactive Explainer defaults to scientific seed zero / G.7 anchor and its sample grid and quality controls work. The original experiment remains runnable from the downloadable archive. The dataset lists the sanitized JSONL and its card. Do not use `Protected` visibility as a substitute for private.
 
 ## Remaining: in release order
 
