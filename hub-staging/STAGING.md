@@ -22,7 +22,7 @@ This checklist is not permission to publish or submit. Official cutoff: **2026-1
 - [x] Verified both apps locally with Python 3.11 and Gradio 5.49.1; both responded over HTTP and the Explainer rendered its initial scientific selection and passed both seeds at the anchor and all three equal-NFE points. This does not verify a live Hub build. See [the local test](review-tools/check_spaces.py).
 - [x] Document the scope of the redacted evidence: use the staged results and manifests for review, and the [pinned recovery adapter against the original native runs](submission/reproduction/README.md#review-the-evidence-or-regenerate-the-historical-report) to reaggregate historical outputs privately. Neither stage reruns image metrics.
 - [x] Recover and verify the native export for the later ML Intern protocol audit, then prepare a redacted JSONL. Preserve it separately from the scientific run evidence.
-- [ ] Confirm the organizers accept the later audit, finish the publication privacy review, and verify the resulting public dataset link only after approval.
-- [ ] Finish release privacy review and record the owner-written Explainer note.
-- [ ] Obtain explicit approval before public publication; verify both live Spaces and trace dataset after approval.
-- [ ] Get the owner's personal takeaway and separate submission approval; verify the receipt from the official form.
+- [x] Prepare the later audit as the proposed trace under the participant's working assumption; no organizer acceptance was verified. See the [private handoff and disclosure](PRIVATE_FORM_REVIEW.md).
+- [ ] Obtain the owner's Explainer note, personal takeaway, teammate confirmation and explicit release approval. Review the exact public payload for privacy.
+- [ ] After release approval: publish only the two Space roots and redacted trace dataset, update references, test anonymously, and run the official form's check without submitting. Verify the exact agent/build fields; do not infer acceptance from a passed check.
+- [ ] Obtain separate submission approval, file before the cutoff and save the recorded receipt.
