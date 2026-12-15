@@ -1,4 +1,6 @@
-# Private handoff: PFM Table 1
+# Historical private handoff: PFM Table 1
+
+> Superseded by the [project closeout](../docs/PROJECT_CLOSEOUT.md). The three listed Hugging Face artifacts are now public; the GitHub archive remains private. The form closed December 14 at 23:59 GMT (18:59 Lima); no receipt was confirmed. The checklist below records the earlier staging state and should not be acted on.
 
 **All three Hub repositories are private. Nothing has been made public or submitted.** [Official form](https://huggingface.co/spaces/Neurips-2026-MLIntern-Repro/neurips26-submission-form) · [Official rules](https://huggingface.co/Neurips-2026-MLIntern-Repro). The cutoff is **December 14, 2026, 06:59 Lima**, i.e. December 13 at 23:59 AoE.
 
